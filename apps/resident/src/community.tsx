@@ -39,9 +39,15 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     enabled: isAuthenticated,
   });
 
-  const [selectedId, setSelectedId] = useState<string | null>(
-    () => (typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null),
-  );
+  // A community sign-in / install link (`?c=<id>`) names the community the
+  // person came for, so it wins over the one remembered from last time — a
+  // resident of two communities opening the Claysys link must land in Claysys.
+  // Ids that are not theirs fall back below, like a stale remembered one.
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const fromLink = new URLSearchParams(window.location.search).get('c');
+    return fromLink || window.localStorage.getItem(STORAGE_KEY);
+  });
 
   const communities = useMemo(() => data?.items ?? [], [data]);
 

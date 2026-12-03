@@ -7,6 +7,7 @@ import { formatDate } from '@living/utils';
 import { BrandMark, EmptyState, Skeleton } from '@living/ui';
 
 import { useResidentCommunity } from '../community';
+import { CommunitySwitcher } from '../community-switcher';
 import { useMyBookings, useMyResident } from '../community-ops';
 import { HeroBanner } from '../hero-banner';
 import { CreateRequestSheet } from '../create-request-sheet';
@@ -52,6 +53,11 @@ export function HomeScreen() {
   return (
     <div className="px-4">
       <header className="pb-4 pt-8">
+        {/* Home is where people land, so a resident of two communities must be
+            able to switch here too. Renders nothing for everyone else. */}
+        <div className="flex justify-end">
+          <CommunitySwitcher />
+        </div>
         {/* The community's logo, centred and prominent (Living's when it has
             none); the name stays as text either way. */}
         <BrandMark logoUrl={community?.logoUrl} name={community?.name} className="mb-4" />
