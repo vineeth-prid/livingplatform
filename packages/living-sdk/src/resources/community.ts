@@ -30,6 +30,10 @@ export interface CommunityFeatures {
   gateApproval: boolean;
   /** Whether the resident popup plays a chime and vibrates. */
   gateSound: boolean;
+  /** Amenities and bookings (P0-04). */
+  amenities: boolean;
+  /** Site inspection + quotations — standalone properties only. */
+  procurement: boolean;
 }
 
 /** Community Foundation: communities, property hierarchy, units, amenities,

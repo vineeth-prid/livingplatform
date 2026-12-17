@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  BellRing, Copy, GripVertical, Image, Mail, MessageCircle, PhoneCall, Plus, Receipt, ShieldCheck,
+  BellRing, CalendarCheck, Copy, GripVertical, Image, Mail, MessageCircle, PhoneCall, Plus, Receipt, ShieldCheck,
   Sparkles, Trash2, Truck, Volume2, Wrench,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
@@ -49,6 +49,8 @@ interface SettingsDocument {
   gateWhatsappEnabled?: boolean;
   gateEmailEnabled?: boolean;
   gateSoundEnabled?: boolean;
+  /** Amenities and bookings (P0-04). Optional: older documents predate it. */
+  amenitiesEnabled?: boolean;
 }
 
 /**
@@ -410,6 +412,21 @@ function ModuleToggles({
     onChange({ servicesEnabled: next });
   }
 
+  async function toggleAmenities(next: boolean) {
+    if (!next) {
+      const ok = await confirm({
+        title: 'Turn off amenities?',
+        description:
+          'Residents will no longer see amenities or make bookings, and both disappear from the menu. ' +
+          'Existing bookings and their history are kept.',
+        confirmLabel: 'Turn off',
+        tone: 'danger',
+      });
+      if (!ok) return;
+    }
+    onChange({ amenitiesEnabled: next });
+  }
+
   return (
     <Card variant="elevated" className="mb-6">
       <h2 className="mb-1 font-display text-h4 tracking-tight text-strong">Modules</h2>
@@ -453,6 +470,14 @@ function ModuleToggles({
         enabled={settings.servicePackagesEnabled}
         disabled={!canEdit || saving || !servicesOn}
         onChange={(next) => onChange({ servicePackagesEnabled: next })}
+      />
+      <ModuleRow
+        icon={CalendarCheck}
+        title="Amenities"
+        description="The clubhouse, pool and other shared spaces, and resident bookings for them."
+        enabled={settings.amenitiesEnabled ?? true}
+        disabled={!canEdit || saving}
+        onChange={toggleAmenities}
       />
     </Card>
   );

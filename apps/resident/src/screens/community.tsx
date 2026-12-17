@@ -1,7 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Download, FileText, Megaphone, PhoneCall, Sparkles } from 'lucide-react';
-import { Can } from '@living/hooks';
+import { useCommunityFeatures, Can } from '@living/hooks';
 import { timeAgo } from '@living/utils';
 import { Badge, type BadgeProps, Card, EmptyState, Skeleton } from '@living/ui';
 
@@ -44,12 +44,13 @@ const PRIORITY_TONE: Record<string, NonNullable<BadgeProps['tone']>> = {
 
 export function CommunityScreen() {
   const { community, communityId } = useResidentCommunity();
+  const amenitiesOn = useCommunityFeatures(communityId).amenities;
   const announcementsQuery = useAnnouncements();
   const announcements = announcementsQuery.data?.items ?? [];
 
   const [amenities, documents] = useQueries({
     queries: [
-      { queryKey: ['amenities', communityId], queryFn: () => living.community.listAmenities(communityId!, { limit: 50 }), enabled: !!communityId },
+      { queryKey: ['amenities', communityId], queryFn: () => living.community.listAmenities(communityId!, { limit: 50 }), enabled: !!communityId && amenitiesOn },
       { queryKey: ['documents', communityId], queryFn: () => living.community.listDocuments(communityId!, { limit: 50 }), enabled: !!communityId },
     ],
   });
@@ -96,7 +97,7 @@ export function CommunityScreen() {
           )}
         </Section>
 
-        <Section title="Amenities">
+        {amenitiesOn && <Section title="Amenities">
           {amenities.isLoading ? (
             <Skeleton className="h-20 rounded-card" />
           ) : (amenities.data?.items ?? []).length === 0 ? (
@@ -108,7 +109,7 @@ export function CommunityScreen() {
               ))}
             </div>
           )}
-        </Section>
+        </Section>}
 
         <Section title="Emergency contacts">
           {contacts.length === 0 ? (

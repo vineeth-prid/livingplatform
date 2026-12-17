@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useRouterState } from '@tanstack/react-router';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Activity, CalendarCheck, CloudOff, ListChecks, ShieldCheck, User, Wallet } from 'lucide-react';
-import { useAuth } from '@living/hooks';
+import { useAuth, useCommunityFeatures } from '@living/hooks';
 import { LoadingState, PasswordChangeGate } from '@living/ui';
 import { cn } from '@living/utils';
 
@@ -98,9 +98,14 @@ function PageFade({ children }: { children: ReactNode }) {
 
 function BottomNav({ pathname }: { pathname: string }) {
   const { hasPermission } = useAuth();
-  const { vendor } = useWorker();
+  const { vendor, communityId } = useWorker();
+  // Gate follows the community's switch: off, its API 404s (P0-05).
+  const gateOn = useCommunityFeatures(communityId).gateManagement;
   const tabs = TABS.filter(
-    (t) => (!('permission' in t) || hasPermission(t.permission)) && (!('vendorOnly' in t) || !!vendor),
+    (t) =>
+      (!('permission' in t) || hasPermission(t.permission)) &&
+      (!('vendorOnly' in t) || !!vendor) &&
+      (t.to !== '/gate' || gateOn),
   );
 
   return (

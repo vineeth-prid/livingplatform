@@ -7,11 +7,15 @@ import {
   IsHexColor,
   IsIn,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
+import { WorkBillingMode } from '@prisma/client';
 
 /** Fonts the apps bundle (self-hosted) — a theme can only pick one of these. */
 export const THEME_FONTS = ['geist', 'lexend'] as const;
@@ -134,6 +138,24 @@ export class UpdateCommunitySettingsDto {
 
   @ApiPropertyOptional({ description: 'Play a chime and vibrate for the resident gate popup.' })
   @IsOptional() @IsBoolean() gateSoundEnabled?: boolean;
+
+  // ── Standalone Property (P0-04) ──
+  @ApiPropertyOptional({ description: 'Amenities and bookings. OFF hides them and their routes return 404.' })
+  @IsOptional() @IsBoolean() amenitiesEnabled?: boolean;
+
+  @ApiPropertyOptional({ description: 'Site inspection and quotations around a pending work order.' })
+  @IsOptional() @IsBoolean() procurementEnabled?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'A quotation at or under this total may be accepted by the property manager. Null = owner decides all.',
+    nullable: true,
+  })
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(9_999_999_999)
+  ownerApprovalLimit?: number | null;
+
+  @ApiPropertyOptional({ enum: WorkBillingMode, description: 'Only VENDOR_DIRECT is supported.' })
+  @IsOptional() @IsIn([WorkBillingMode.VENDOR_DIRECT])
+  billingMode?: WorkBillingMode;
 
   @ApiPropertyOptional({
     description:

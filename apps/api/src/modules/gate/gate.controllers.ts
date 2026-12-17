@@ -4,6 +4,7 @@ import {
 import { GateEntryType } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { ModuleEntity, RequireCommunityModule } from '../../common/guards/module-enabled.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user';
@@ -35,6 +36,8 @@ import {
  */
 @ApiTags('Gate Management')
 @ApiBearerAuth()
+@RequireCommunityModule('gateManagement')
+@ModuleEntity('gateEntry')
 @Controller('gate/deliveries')
 export class GateDeliveryController {
   constructor(
@@ -202,6 +205,7 @@ export class GateDeliveryController {
 /** The community's named gates. Small CRUD, manager-only. */
 @ApiTags('Gate Management')
 @ApiBearerAuth()
+@RequireCommunityModule('gateManagement')
 @Controller('communities/:communityId/gates')
 export class GateController {
   constructor(private readonly gates: GateService) {}

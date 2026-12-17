@@ -11,6 +11,8 @@ const DEFAULTS: CommunityFeatures = {
   gateManagement: true,
   gateApproval: true,
   gateSound: true,
+  amenities: true,
+  procurement: false,
 };
 
 export interface CommunityFeatureState extends CommunityFeatures {

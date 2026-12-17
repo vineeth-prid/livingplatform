@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { ModuleEntity, RequireCommunityModule } from '../../common/guards/module-enabled.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user';
@@ -23,6 +24,8 @@ import { AmenityService } from './amenity.service';
 
 @ApiTags('Amenities')
 @ApiBearerAuth()
+@RequireCommunityModule('amenities')
+@ModuleEntity('amenity')
 @Controller()
 export class AmenityController {
   constructor(private readonly amenities: AmenityService) {}

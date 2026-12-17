@@ -84,6 +84,9 @@ describe('CommunityModulesService', () => {
       servicePackages: true,
       services: true,
       ...GATE_ON,
+      // P0-04: amenities stay on; procurement is standalone-only, so off.
+      amenities: true,
+      procurement: false,
     });
   });
 

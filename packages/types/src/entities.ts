@@ -2,7 +2,7 @@ import type { AuditFields, ID, ISODate } from './common';
 import type {
   AMCEventType, AMCStatus, AnnouncementPriority, AnnouncementStatus,
   AssetCondition, AssetCriticality, AssetEventType, AssetStatus,
-  BlockType, BookingStatus, CommunityStatus, CommunityType, CoverageType,
+  BlockType, BookingStatus, CommunityStatus, CommunityType, CoverageType, OperatingModel,
   DocumentCategory, DocumentStatus,
   Gender, HierarchyStatus, MaintenanceFrequency, MaintenanceRunStatus,
   OwnershipType, PaymentFrequency, PersonStatus, ResidentRole,
@@ -22,6 +22,8 @@ export interface Community extends AuditFields {
   description?: string | null;
   type: CommunityType;
   status: CommunityStatus;
+  /** Absent only on payloads from an API older than P0-03 — read as a community. */
+  operatingModel?: OperatingModel;
   city?: string | null;
   state?: string | null;
   country?: string | null;

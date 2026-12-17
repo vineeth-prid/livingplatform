@@ -4,7 +4,7 @@ import { qk } from '@living/hooks';
 import { LivingApiError, type ProvisionCommunityResult } from '@living/living-sdk';
 import type { Community } from '@living/types';
 import {
-  Badge, Button, Card, EmptyState, LoadingState, PageContainer, PageHeader,
+  Badge, Button, Card, EmptyState, FilterSelect, LoadingState, PageContainer, PageHeader,
   PageTransition, Pagination, SearchInput, toast, useConfirm,
 } from '@living/ui';
 import { Building2, Copy, KeyRound, LogIn, Pencil, Plus, Power, Trash2 } from 'lucide-react';
@@ -18,6 +18,13 @@ import { StatusBadge } from '../master-data';
 import { Tabs } from '../shared/tabs';
 
 const typeLabel = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+
+/** Operating model filter (P0-07). A payload without the field is a community. */
+const MODEL_OPTIONS = [
+  { value: 'RESIDENTIAL_COMMUNITY', label: 'Communities' },
+  { value: 'STANDALONE_PROPERTY', label: 'Standalone properties' },
+];
+const modelOf = (c: Community) => c.operatingModel ?? 'RESIDENTIAL_COMMUNITY';
 
 /**
  * Platform-Admin control plane: every community across all tenants, and the
@@ -39,6 +46,7 @@ export function AdminCommunitiesPage() {
   const [viewingCreds, setViewingCreds] = useState<Community | null>(null);
   const [tab, setTab] = useState('all');
   const [search, setSearch] = useState('');
+  const [model, setModel] = useState('');
   const [page, setPage] = useState(1);
   const confirm = useConfirm();
 
@@ -77,6 +85,7 @@ export function AdminCommunitiesPage() {
   const q = search.trim().toLowerCase();
   const communities = all
     .filter((c) => (tab === 'all' ? true : tab === 'active' ? c.status === 'ACTIVE' : c.status !== 'ACTIVE'))
+    .filter((c) => (model === '' ? true : modelOf(c) === model))
     .filter((c) =>
       q === ''
         ? true
@@ -84,7 +93,7 @@ export function AdminCommunitiesPage() {
   const PER_PAGE = 10;
   const totalPages = Math.max(1, Math.ceil(communities.length / PER_PAGE));
   // A new filter, or a deletion that empties the last page, starts again in range.
-  useEffect(() => setPage(1), [tab, q]);
+  useEffect(() => setPage(1), [tab, q, model]);
   useEffect(() => { if (page > totalPages) setPage(totalPages); }, [page, totalPages]);
   const pageRows = communities.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
@@ -146,12 +155,21 @@ export function AdminCommunitiesPage() {
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <Tabs tabs={TABS} active={tab} onChange={setTab} />
-          <SearchInput
-            value={search}
-            onValueChange={setSearch}
-            placeholder="Search name, code or city…"
-            className="w-full sm:w-64"
-          />
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <FilterSelect
+              value={model}
+              onValueChange={setModel}
+              options={MODEL_OPTIONS}
+              placeholder="All operating models"
+              className="w-full sm:w-52"
+            />
+            <SearchInput
+              value={search}
+              onValueChange={setSearch}
+              placeholder="Search name, code or city…"
+              className="w-full sm:w-64"
+            />
+          </div>
         </div>
 
         {isLoading ? (
@@ -178,6 +196,7 @@ export function AdminCommunitiesPage() {
                     <span className="hidden text-xs text-subtle sm:inline">
                       {[c.city, c.state].filter(Boolean).join(', ')}
                     </span>
+                    {modelOf(c) === 'STANDALONE_PROPERTY' && <Badge tone="info" size="sm">Property</Badge>}
                     <Badge tone="neutral" size="sm">{typeLabel(c.type)}</Badge>
                     <StatusBadge status={c.status} />
                     <Button variant="ghost" size="sm" onClick={() => setEditing(c)} aria-label={`Edit ${c.name}`}>

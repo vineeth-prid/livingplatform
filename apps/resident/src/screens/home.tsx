@@ -82,9 +82,10 @@ export function HomeScreen() {
         <div className="grid grid-cols-2 gap-3">
           <QuickAction icon={Plus} label="Raise a complaint" onClick={() => setComplaint(true)} />
           {features.services && <QuickAction icon={LayoutGrid} label="Book a service" to="/services" />}
-          <QuickAction icon={UserRound} label="Invite a visitor" to="/visitors" />
-          <QuickAction icon={CalendarPlus} label="Book an amenity" to="/amenities" />
-          <QuickAction icon={PackageOpen} label="At the gate" to="/gate" />
+          {/* Gate and amenities follow their switches: off, their APIs 404 (P0-05). */}
+          {features.gateManagement && <QuickAction icon={UserRound} label="Invite a visitor" to="/visitors" />}
+          {features.amenities && <QuickAction icon={CalendarPlus} label="Book an amenity" to="/amenities" />}
+          {features.gateManagement && <QuickAction icon={PackageOpen} label="At the gate" to="/gate" />}
         </div>
       </Section>
 

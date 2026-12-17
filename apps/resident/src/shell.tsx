@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Home, LayoutGrid, ListChecks, Sparkles, User } from 'lucide-react';
 import { useAuth, useCommunityFeatures } from '@living/hooks';
 import { LoadingState, PasswordChangeGate } from '@living/ui';
-import { cn } from '@living/utils';
+import { cn, vocabulary } from '@living/utils';
 
 import { useResidentCommunity } from './community';
 import { CommunitySwitcher } from './community-switcher';
@@ -71,8 +71,10 @@ function PageFade({ children }: { children: ReactNode }) {
 
 function BottomNav({ pathname }: { pathname: string }) {
   // The Services tab follows the community's Services switch.
-  const { communityId } = useResidentCommunity();
+  const { communityId, community } = useResidentCommunity();
   const servicesOn = useCommunityFeatures(communityId).services;
+  // "Property" instead of "Community" for a standalone property (P0-06).
+  const word = vocabulary(community?.operatingModel);
   const tabs = servicesOn ? TABS : TABS.filter((t) => t.to !== '/services');
   return (
     <nav
@@ -91,7 +93,7 @@ function BottomNav({ pathname }: { pathname: string }) {
                 className="flex min-h-[56px] flex-col items-center justify-center gap-1 py-2 focus-visible:outline-none"
               >
                 <t.icon className={cn('h-5 w-5 transition-colors', active ? 'text-brand' : 'text-subtle')} />
-                <span className={cn('text-2xs font-medium transition-colors', active ? 'text-brand' : 'text-subtle')}>{t.label}</span>
+                <span className={cn('text-2xs font-medium transition-colors', active ? 'text-brand' : 'text-subtle')}>{word(t.label)}</span>
               </Link>
             </li>
           );

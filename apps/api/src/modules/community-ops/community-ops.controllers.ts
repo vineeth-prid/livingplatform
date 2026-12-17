@@ -3,6 +3,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { ModuleEntity, RequireCommunityModule } from '../../common/guards/module-enabled.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user';
@@ -22,6 +23,8 @@ import {
 
 @ApiTags('Visitors')
 @ApiBearerAuth()
+@RequireCommunityModule('gateManagement')
+@ModuleEntity('visitor')
 @Controller('visitors')
 export class VisitorController {
   constructor(private readonly visitors: VisitorService) {}
@@ -86,6 +89,8 @@ export class VisitorController {
 
 @ApiTags('Amenity Bookings')
 @ApiBearerAuth()
+@RequireCommunityModule('amenities')
+@ModuleEntity('amenityBooking')
 @Controller('bookings')
 export class BookingController {
   constructor(private readonly bookings: BookingService) {}

@@ -1,6 +1,8 @@
 export type TenantStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
 export type CommunityStatus = 'ONBOARDING' | 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
 export type CommunityType = 'APARTMENT' | 'VILLA' | 'MIXED' | 'COMMERCIAL';
+/** Residential community (default) or standalone property (P0-03). */
+export type OperatingModel = 'RESIDENTIAL_COMMUNITY' | 'STANDALONE_PROPERTY';
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
 
 export type HierarchyStatus = 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';

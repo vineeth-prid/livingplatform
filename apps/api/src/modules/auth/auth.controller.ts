@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +23,7 @@ import type { AuthenticatedUser } from '../../common/types/authenticated-user';
 import { AuthService } from './auth.service';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { PERMISSIONS } from '../rbac/rbac.constants';
+import { PermissionResolverService } from '../rbac/permission-resolver.service';
 import {
   AdminResetPasswordDto,
   ChangePasswordDto,
@@ -50,6 +52,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly config: ConfigService<AppConfig, true>,
+    private readonly permissions: PermissionResolverService,
   ) {}
 
   @Public()
@@ -216,5 +219,24 @@ export class AuthController {
   @ApiOperation({ summary: 'Get the current authenticated user' })
   me(@CurrentUser() user: AuthenticatedUser) {
     return this.auth.getProfile(user);
+  }
+
+  /**
+   * The caller's permissions as the API will enforce them IN ONE COMMUNITY
+   * (P0-02). Frontends hide actions with this so a button is never shown that
+   * the per-community guard would refuse. Without `communityId`, the token set.
+   */
+  @Get('me/permissions')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my permissions, resolved for one community' })
+  async myPermissions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('communityId') communityId?: string,
+  ): Promise<{ communityId: string | null; permissions: string[] }> {
+    const id = typeof communityId === 'string' && communityId ? communityId : null;
+    return {
+      communityId: id,
+      permissions: id ? await this.permissions.forCommunity(user, id) : user.permissions,
+    };
   }
 }

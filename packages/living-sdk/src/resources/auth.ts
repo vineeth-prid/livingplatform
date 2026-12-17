@@ -75,6 +75,11 @@ export class AuthResource {
     return this.http.get('/auth/me');
   }
 
+  /** My permissions as the API enforces them in one community (P0-02). */
+  permissions(communityId?: string | null): Promise<{ communityId: string | null; permissions: string[] }> {
+    return this.http.get('/auth/me/permissions', communityId ? { communityId } : undefined);
+  }
+
   /**
    * Change password. The API signs out every other session and returns a fresh
    * token pair for this device, which is stored here so the caller stays

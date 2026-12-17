@@ -25,6 +25,13 @@ interface AuthContextValue {
   hasPermission: (perm: Permission) => boolean;
   hasAnyPermission: (perms: Permission[]) => boolean;
   hasAllPermissions: (perms: Permission[]) => boolean;
+  /**
+   * The community permission checks are resolved for (P0-02). The API grants
+   * per community, so a role held in one place must not light up buttons in
+   * another. Null = the token's flattened set.
+   */
+  permissionCommunityId: string | null;
+  setPermissionCommunity: (communityId: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -78,9 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [living, queryClient]);
 
   const session = sessionQuery.data ?? null;
+  const [permissionCommunityId, setPermissionCommunity] = useState<string | null>(null);
+  const scopedQuery = useQuery({
+    queryKey: ['auth', 'permissions', session?.user.id ?? null, permissionCommunityId],
+    queryFn: () => living.auth.permissions(permissionCommunityId),
+    enabled: !!session && !!permissionCommunityId,
+    staleTime: 60_000,
+  });
+  // Falls back to the token set while loading (and on error): the server is
+  // the one enforcing, so a moment of the wider set only shows a button early.
+  const scoped = scopedQuery.data?.communityId === permissionCommunityId ? scopedQuery.data : undefined;
   const permSet = useMemo(
-    () => new Set(session?.permissions ?? []),
-    [session?.permissions],
+    () => new Set(scoped?.permissions ?? session?.permissions ?? []),
+    [scoped?.permissions, session?.permissions],
   );
 
   const hasPermission = useCallback((p: Permission) => permSet.has(p), [permSet]);
@@ -112,8 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasPermission,
       hasAnyPermission,
       hasAllPermissions,
+      permissionCommunityId,
+      setPermissionCommunity,
     }),
-    [session, status, login, logout, refreshSession, hasPermission, hasAnyPermission, hasAllPermissions],
+    [
+      session, status, login, logout, refreshSession,
+      hasPermission, hasAnyPermission, hasAllPermissions, permissionCommunityId,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

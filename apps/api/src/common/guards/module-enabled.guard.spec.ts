@@ -125,4 +125,56 @@ describe('ModuleEnabledGuard', () => {
       context.getClass(),
     ]);
   });
+
+  // ── P0-05: gate and amenity toggles are enforced on the server ──
+  describe('gate and amenity toggles', () => {
+    const settings = (over: Record<string, boolean>) => ({
+      maintenanceBillingEnabled: true, servicePackagesEnabled: true, servicesEnabled: true,
+      gateManagementEnabled: true, gateApprovalEnabled: true, gateSoundEnabled: true,
+      amenitiesEnabled: true, procurementEnabled: false, ...over,
+    });
+    const ctx = (req: Record<string, unknown>) =>
+      ({
+        getType: () => 'http',
+        getHandler: () => () => undefined,
+        getClass: () => class {},
+        switchToHttp: () => ({ getRequest: () => req }),
+      }) as unknown as ExecutionContext;
+    const guard = (row: Record<string, boolean>, required: string, entity?: string, owner = 'c1') => {
+      const prisma = {
+        communitySettings: { findUnique: jest.fn().mockResolvedValue(row) },
+        amenityBooking: { findUnique: jest.fn().mockResolvedValue(owner ? { communityId: owner } : null) },
+      } as unknown as PrismaService;
+      const reflector = {
+        getAllAndOverride: jest.fn((key: string) => (key === REQUIRE_MODULE_KEY ? required : entity)),
+      } as unknown as Reflector;
+      return new ModuleEnabledGuard(reflector, new CommunityModulesService(prisma));
+    };
+
+    it('404s a gate route named by ?communityId= when gate management is off', async () => {
+      const g = guard(settings({ gateManagementEnabled: false }), 'gateManagement');
+      await expect(g.canActivate(ctx({ query: { communityId: 'c1' } }))).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('allows gate routes when gate management is on', async () => {
+      const g = guard(settings({}), 'gateManagement');
+      await expect(g.canActivate(ctx({ query: { communityId: 'c1' } }))).resolves.toBe(true);
+    });
+
+    it('404s an id-only booking route when amenities are off (looks up the record)', async () => {
+      const g = guard(settings({ amenitiesEnabled: false }), 'amenities', 'amenityBooking');
+      await expect(g.canActivate(ctx({ params: { id: 'b1' } }))).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('lets an unknown id through so the service answers its own 404', async () => {
+      const g = guard(settings({ amenitiesEnabled: false }), 'amenities', 'amenityBooking', '');
+      await expect(g.canActivate(ctx({ params: { id: 'nope' } }))).resolves.toBe(true);
+    });
+
+    it('procurement is off by default, even with no settings row', async () => {
+      const prisma = { communitySettings: { findUnique: jest.fn().mockResolvedValue(null) } } as unknown as PrismaService;
+      await expect(new CommunityModulesService(prisma).isEnabled('c1', 'procurement')).resolves.toBe(false);
+      await expect(new CommunityModulesService(prisma).isEnabled('c1', 'amenities')).resolves.toBe(true);
+    });
+  });
 });

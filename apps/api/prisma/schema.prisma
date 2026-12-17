@@ -70,6 +70,20 @@ enum CommunityType {
   COMMERCIAL
 }
 
+/// How a community is run (Standalone Property, P0-03). Drives module presets,
+/// vocabulary and which roles are offered; it never forks an engine.
+enum OperatingModel {
+  RESIDENTIAL_COMMUNITY
+  STANDALONE_PROPERTY
+}
+
+/// Who collects a work invoice (P0-04). Only VENDOR_DIRECT is built: the
+/// customer pays the vendor. LIVING_MANAGED is reserved and parked (3b).
+enum WorkBillingMode {
+  VENDOR_DIRECT
+  LIVING_MANAGED
+}
+
 /// Shared lifecycle status for hierarchy nodes and amenities.
 enum HierarchyStatus {
   ACTIVE
@@ -462,6 +476,8 @@ model Community {
   description String?
   type        CommunityType   @default(APARTMENT)
   status      CommunityStatus @default(ONBOARDING)
+  /// Residential community (default) or standalone property.
+  operatingModel OperatingModel @default(RESIDENTIAL_COMMUNITY)
 
   // Location
   addressLine1 String?
@@ -549,6 +565,7 @@ model Community {
   @@index([tenantId])
   @@index([status])
   @@index([type])
+  @@index([operatingModel])
   @@map("communities")
 }
 
@@ -1007,6 +1024,16 @@ model CommunitySettings {
   gateEmailEnabled      Boolean @default(false)
   /// Whether the resident app plays a sound + vibrates for a gate popup.
   gateSoundEnabled      Boolean @default(true)
+
+  // ── Standalone Property (P0-04) ──
+  /// Amenities and bookings. ON for every community; standalone presets switch it off.
+  amenitiesEnabled   Boolean         @default(true)
+  /// Site inspection + quotations around a pending work order. OFF by default.
+  procurementEnabled Boolean         @default(false)
+  /// A quotation at or under this total may be accepted by the property
+  /// manager; above it only the owner decides. Null = the owner decides all.
+  ownerApprovalLimit Decimal?        @db.Decimal(12, 2)
+  billingMode        WorkBillingMode @default(VENDOR_DIRECT)
 
   /// Rotating hero banners on the resident home. Array of
   /// { id, title, subtitle?, imageKey?, actionUrl?, kind: 'announcement'|'ad', sortOrder? }.

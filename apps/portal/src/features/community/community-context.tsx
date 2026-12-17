@@ -30,7 +30,7 @@ const STORAGE_KEY = 'living.activeCommunity';
  */
 export function CommunityProvider({ children }: { children: ReactNode }) {
   useLiving();
-  const { session } = useAuth();
+  const { session, setPermissionCommunity } = useAuth();
   const userId = session?.user.id ?? null;
   const [selectedId, setSelectedId] = useState<string | null>(
     () => (typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null),
@@ -60,6 +60,11 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(STORAGE_KEY, community.id);
     }
   }, [community, selectedId]);
+
+  // Buttons follow what the API enforces in THIS community (P0-02).
+  useEffect(() => {
+    setPermissionCommunity(community?.id ?? null);
+  }, [community?.id, setPermissionCommunity]);
 
   const setCommunityId = (id: string) => {
     setSelectedId(id);

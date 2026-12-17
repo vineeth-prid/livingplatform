@@ -12,6 +12,7 @@ import {
   useCommandPalette, useCommunityBranding, type NavSection,
 } from '@living/ui';
 import { applyCommunityTheme } from '@living/design-system';
+import { vocabulary } from '@living/utils';
 
 import { useCommunity } from '../features/community/community-context';
 import { clearImpersonation, exitImpersonation, getImpersonation } from '../features/admin/impersonation';
@@ -107,7 +108,13 @@ const adminSection: NavSection = {
  */
 export function applyModuleToggles(
   navSections: NavSection[],
-  features: { maintenanceBilling: boolean; servicePackages: boolean; services: boolean },
+  features: {
+    maintenanceBilling: boolean;
+    servicePackages: boolean;
+    services: boolean;
+    gateManagement?: boolean;
+    amenities?: boolean;
+  },
   canReadExpenses: boolean,
   canReadVendorFinance = true,
 ): NavSection[] {
@@ -125,6 +132,16 @@ export function applyModuleToggles(
     hidden.add('/services');
     hidden.add('/packages');
   }
+  // Gate and amenities: their routes 404 when off (P0-05), so their screens go.
+  if (features.gateManagement === false) {
+    hidden.add('/gate');
+    hidden.add('/gate/analytics');
+    hidden.add('/visitors');
+  }
+  if (features.amenities === false) {
+    hidden.add('/amenities');
+    hidden.add('/bookings');
+  }
   if (!canReadExpenses) hidden.add('/expenses');
   if (hidden.size === 0) return navSections;
 
@@ -133,10 +150,19 @@ export function applyModuleToggles(
     .filter((section) => section.items.length > 0);
 }
 
+/** Nav labels in the active community's vocabulary (P0-06). Identity for communities. */
+export function applyVocabulary(navSections: NavSection[], t: (term: string) => string): NavSection[] {
+  return navSections.map((section) => ({
+    ...section,
+    title: section.title ? t(section.title) : section.title,
+    items: section.items.map((item) => ({ ...item, label: t(item.label) })),
+  }));
+}
+
 /** The authenticated dashboard shell wrapping every protected route. */
 export function DashboardLayout() {
   const { session, logout, hasPermission } = useAuth();
-  const { communities, communityId, setCommunityId } = useCommunity();
+  const { communities, community, communityId, setCommunityId } = useCommunity();
   const navigate = useNavigate();
   const commandPalette = useCommandPalette();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -153,9 +179,16 @@ export function DashboardLayout() {
   }, [isPlatform]);
   const canReadExpenses = hasPermission('expense:read');
   const canReadVendorFinance = hasPermission('vendor-finance:read');
+  const operatingModel = community?.operatingModel;
   const visibleSections = useMemo(
-    () => (isPlatform ? [adminSection] : applyModuleToggles(sections, features, canReadExpenses, canReadVendorFinance)),
-    [isPlatform, features, canReadExpenses, canReadVendorFinance],
+    () =>
+      isPlatform
+        ? [adminSection]
+        : applyVocabulary(
+            applyModuleToggles(sections, features, canReadExpenses, canReadVendorFinance),
+            vocabulary(operatingModel),
+          ),
+    [isPlatform, features, canReadExpenses, canReadVendorFinance, operatingModel],
   );
 
   // A Platform Admin has no operational dashboard — land them on the executive one.

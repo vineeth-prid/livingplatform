@@ -2,6 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Models a route can be gated through by record id (see @ModuleEntity). */
+export type ModuleEntityModel = 'amenity' | 'amenityBooking' | 'visitor' | 'gateEntry' | 'gate';
+
 /** The optional modules a community can switch on or off. */
 export interface CommunityFeatures {
   maintenanceBilling: boolean;
@@ -15,9 +18,23 @@ export interface CommunityFeatures {
   gateApproval: boolean;
   /** Whether the resident app plays a chime + vibrates for a gate popup. */
   gateSound: boolean;
+  /** Amenities and bookings (P0-04). */
+  amenities: boolean;
+  /** Site inspection + quotations (Standalone Property). Off by default. */
+  procurement: boolean;
 }
 
-/** Every optional module is ON until a community says otherwise. */
+const NOT_ENABLED: Partial<Record<keyof CommunityFeatures, string>> = {
+  maintenanceBilling: 'Maintenance billing is not enabled for this community',
+  services: 'Services are turned off for this community',
+  servicePackages: 'Service packages are not enabled for this community',
+  gateManagement: 'Gate management is not enabled for this community',
+  amenities: 'Amenities are not enabled for this community',
+  procurement: 'Procurement is not enabled for this community',
+};
+
+/** Every optional module is ON until a community says otherwise — except
+ *  procurement, which only standalone properties switch on. */
 const DEFAULTS: CommunityFeatures = {
   maintenanceBilling: true,
   servicePackages: true,
@@ -25,6 +42,8 @@ const DEFAULTS: CommunityFeatures = {
   gateManagement: true,
   gateApproval: true,
   gateSound: true,
+  amenities: true,
+  procurement: false,
 };
 
 /**
@@ -70,6 +89,8 @@ export class CommunityModulesService {
         gateManagementEnabled: true,
         gateApprovalEnabled: true,
         gateSoundEnabled: true,
+        amenitiesEnabled: true,
+        procurementEnabled: true,
       },
     });
     if (!row) return { ...DEFAULTS };
@@ -80,6 +101,8 @@ export class CommunityModulesService {
       gateManagement: row.gateManagementEnabled,
       gateApproval: row.gateApprovalEnabled,
       gateSound: row.gateSoundEnabled,
+      amenities: row.amenitiesEnabled,
+      procurement: row.procurementEnabled,
     };
   }
 
@@ -94,13 +117,16 @@ export class CommunityModulesService {
    */
   async assertEnabled(communityId: string, feature: keyof CommunityFeatures): Promise<void> {
     if (await this.isEnabled(communityId, feature)) return;
-    throw new NotFoundException(
-      feature === 'maintenanceBilling'
-        ? 'Maintenance billing is not enabled for this community'
-        : feature === 'services'
-          ? 'Services are turned off for this community'
-          : 'Service packages are not enabled for this community',
-    );
+    throw new NotFoundException(NOT_ENABLED[feature] ?? 'This module is not enabled for this community');
+  }
+
+  /** The community a record belongs to, for id-only routes. Null when unknown. */
+  async communityOfEntity(model: ModuleEntityModel, id: string): Promise<string | null> {
+    const delegate = this.prisma[model] as unknown as {
+      findUnique(args: { where: { id: string }; select: { communityId: true } }): Promise<{ communityId: string } | null>;
+    };
+    const row = await delegate.findUnique({ where: { id }, select: { communityId: true } });
+    return row?.communityId ?? null;
   }
 
   /** Bulk lookup for dashboards and the nightly sweep — one query instead of N. */

@@ -234,6 +234,26 @@ export const PERMISSIONS = {
   GATE_ANALYTICS_READ: 'gate:analytics:read',
   // Managing the community's named gates.
   GATE_MANAGE: 'gate:manage',
+
+  // ── Standalone Property (P0-08) ──
+  // Catalogued in Phase 0 with no grants; each later phase only adds grants.
+  PROCUREMENT_ESCALATE: 'procurement:escalate',
+  PROCUREMENT_DISPATCH: 'procurement:dispatch',
+  SITE_VISIT_READ: 'site-visit:read',
+  SITE_VISIT_SCHEDULE: 'site-visit:schedule',
+  SITE_VISIT_UPDATE: 'site-visit:update',
+  QUOTATION_READ: 'quotation:read',
+  QUOTATION_SUBMIT: 'quotation:submit',
+  QUOTATION_APPROVE: 'quotation:approve',
+  WORK_INVOICE_READ: 'work-invoice:read',
+  WORK_INVOICE_ISSUE: 'work-invoice:issue',
+  WORK_INVOICE_VOID: 'work-invoice:void',
+  WORK_INVOICE_PAY: 'work-invoice:pay',
+  VENDOR_NETWORK_READ: 'vendor-network:read',
+  VENDOR_NETWORK_MANAGE: 'vendor-network:manage',
+  PROPERTY_CREATE: 'property:create',
+  VACATE_NOTICE_CREATE: 'vacate-notice:create',
+  VACATE_NOTICE_READ: 'vacate-notice:read',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -273,6 +293,13 @@ export const ROLE_KEYS = {
    */
   SECURITY: 'SECURITY',
   VENDOR: 'VENDOR',
+  // ── Standalone Property ──
+  /** Owner of a standalone property portfolio (tenant scope). */
+  PROPERTY_OWNER: 'PROPERTY_OWNER',
+  /** Resident caretaker of one property. */
+  CARETAKER: 'CARETAKER',
+  /** Living's operations desk (platform scope, no settings or user admin). */
+  LIVING_OPS: 'LIVING_OPS',
 } as const;
 
 export type RoleKey = (typeof ROLE_KEYS)[keyof typeof ROLE_KEYS];
@@ -695,5 +722,27 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       // Vendors can see the assets they service (read-only).
       P.ASSET_READ,
     ],
+  },
+  // ── Standalone Property — catalogued in P0 with no grants (P0-08). ──
+  {
+    key: ROLE_KEYS.PROPERTY_OWNER,
+    name: 'Property Owner',
+    description: 'Owns one or more standalone properties.',
+    scope: RoleScope.TENANT,
+    permissions: [],
+  },
+  {
+    key: ROLE_KEYS.CARETAKER,
+    name: 'Caretaker',
+    description: 'Looks after a standalone property day to day.',
+    scope: RoleScope.COMMUNITY,
+    permissions: [],
+  },
+  {
+    key: ROLE_KEYS.LIVING_OPS,
+    name: 'Living Operations',
+    description: "Living's operations desk: dispatch, inspections and quotations.",
+    scope: RoleScope.PLATFORM,
+    permissions: [],
   },
 ];

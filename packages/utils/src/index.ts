@@ -1,5 +1,6 @@
 export { cn } from './cn';
 export * from './format';
+export { vocabulary, type OperatingModel } from './vocabulary';
 
 /** Debounce a function by `wait` ms. */
 export function debounce<A extends unknown[]>(
