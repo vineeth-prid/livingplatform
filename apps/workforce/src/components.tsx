@@ -66,7 +66,7 @@ export function JobCard({ job, emphasis }: { job: Job; emphasis?: boolean }) {
         whileTap={reduced ? undefined : { scale: 0.99 }}
         transition={{ duration: 0.14 }}
         className={cn(
-          'flex min-h-[76px] items-center gap-3.5 rounded-card bg-card p-4 shadow-sm',
+          'flex min-h-[76px] items-center gap-3.5 rounded-card living-card border p-4',
           emphasis && 'ring-1 ring-inset ring-[var(--brand-primary)]/25',
         )}
       >
@@ -101,7 +101,7 @@ export function JobCard({ job, emphasis }: { job: Job; emphasis?: boolean }) {
  *  resolve their assigned work. High-contrast, tells them exactly what to do. */
 export function ProfileNotLinked() {
   return (
-    <div className="mx-4 mt-10 flex flex-col items-center gap-3 rounded-card border border-border bg-card p-6 text-center">
+    <div className="mx-4 mt-10 flex flex-col items-center gap-3 rounded-card living-card border p-6 text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--warning-bg)] text-[var(--warning-fg,var(--warning))]">
         <Wrench className="h-6 w-6" />
       </span>

@@ -68,13 +68,14 @@ export function LoginShell({
         )}
 
         <main className="relative flex min-h-dvh items-center justify-center px-5 pb-28 pt-10">
+          <div className="living-ambient" aria-hidden />
           <Backdrop />
           <div className="relative z-10 flex w-full max-w-sm flex-col items-center text-center">
             <motion.div {...rise(0)} className={cn(split && 'lg:hidden')}>
               <Logo brand={brand} />
             </motion.div>
             {eyebrow && (
-              <motion.p {...rise(1)} className="mt-6 rounded-full bg-card/70 px-3 py-1 text-2xs font-semibold uppercase tracking-[0.18em] text-brand shadow-sm ring-1 ring-border-subtle backdrop-blur">
+              <motion.p {...rise(1)} className="mt-6 living-glass rounded-full border px-3 py-1 text-2xs font-semibold uppercase tracking-[0.18em] text-brand">
                 {eyebrow}
               </motion.p>
             )}
@@ -87,7 +88,7 @@ export function LoginShell({
 
             <motion.div
               {...rise(4)}
-              className="mt-7 w-full rounded-3xl bg-card/85 p-6 text-left shadow-[0_20px_60px_-20px_rgba(0,0,0,0.25)] ring-1 ring-border-subtle backdrop-blur-md"
+              className="living-glass mt-7 w-full rounded-3xl border p-6 text-left"
             >
               {children}
             </motion.div>
@@ -176,7 +177,10 @@ function Cloud({ className, color }: { className: string; color: string }) {
 }
 
 // The community's true primary (Living green without a theme), in light and dark mode alike.
-const PANEL = 'var(--brand-panel, var(--pine-800))';
+// Ink panel with a sapphire and a champagne glow (a community's own brand
+// colour replaces it through --brand-panel).
+const PANEL =
+  'var(--brand-panel, radial-gradient(110% 70% at 90% 5%, #3a5596 0%, transparent 55%), radial-gradient(80% 55% at 5% 100%, rgb(226 201 148 / 0.30) 0%, transparent 60%), linear-gradient(160deg, #0a0f1e 0%, #1b2747 100%))';
 const ON_PANEL = 'var(--brand-on-panel, var(--stone-50))';
 
 // [x, width, height] of the skyline blocks, and the windows that light up on them.

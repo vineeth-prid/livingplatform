@@ -17,7 +17,7 @@ export function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-[200px] overflow-hidden rounded-lg border border-border-subtle bg-card p-1.5 shadow-floating',
+          'z-50 min-w-[200px] overflow-hidden rounded-lg living-glass living-glass-solid border p-1.5',
           'data-[state=open]:animate-fade-in',
           className,
         )}

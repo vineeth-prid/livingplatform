@@ -51,7 +51,7 @@ export function AmenitiesScreen() {
           <EmptyState icon={Sparkles} title="No bookable amenities" description="Bookable facilities will appear here." />
         ) : (
           amenities.map((a) => (
-            <div key={a.id} className="flex items-center gap-3 rounded-card bg-card p-4 shadow-sm">
+            <div key={a.id} className="flex items-center gap-3 living-card rounded-card border p-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint text-brand"><Sparkles className="h-5 w-5" /></span>
               {/* Category AND location, not one or the other — an admin who
                   fills both expects to see both, and "Sports · Clubhouse L1"

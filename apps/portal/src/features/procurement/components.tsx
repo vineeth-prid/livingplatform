@@ -95,7 +95,7 @@ export function QuotationCompare({
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {shown.map((q) => (
-        <div key={q.id} className={`flex flex-col gap-3 rounded-card border bg-card p-4 shadow-sm ${q.id === lowest && open.length > 1 ? 'border-brand' : 'border-border-subtle'}`}>
+        <div key={q.id} className={`flex flex-col gap-3 rounded-card living-card border p-4 ${q.id === lowest && open.length > 1 ? 'border-brand' : ''}`}>
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-sm font-semibold text-strong">{q.vendor?.name ?? 'Vendor'}</p>

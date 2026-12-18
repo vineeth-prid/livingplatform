@@ -33,7 +33,7 @@ const STORE_KEY = 'living.community-theme';
 const STYLE_ID = 'community-theme';
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const INK = '#111111';
-const DARK_PAGE = '#100e0c';
+const DARK_PAGE = '#0a0f1e';
 
 const rgb = (hex: string): [number, number, number] => {
   const h = hex.length === 4 ? hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3') : hex;
@@ -63,7 +63,7 @@ export function themeCss(t: CommunityTheme | null | undefined): string {
   if (!t) return '';
   const light: string[] = [];
   const dark: string[] = [];
-  const page = ok(t.background) ? t.background : '#faf8f4';
+  const page = ok(t.background) ? t.background : '#f8f8f6';
 
   if (ok(t.primary)) {
     light.push(

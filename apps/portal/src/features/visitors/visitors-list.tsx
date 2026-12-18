@@ -100,7 +100,7 @@ export function VisitorsPage() {
               <button
                 key={v.id}
                 onClick={() => navigate({ to: `/gate/${v.id}` })}
-                className="flex flex-col gap-3 rounded-card border border-border-subtle bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md"
+                className="flex flex-col gap-3 rounded-card living-card border p-4 text-left transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-sm font-semibold text-brand">{v.passCode ?? v.entryNumber}</span>

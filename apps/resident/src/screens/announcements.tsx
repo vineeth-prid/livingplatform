@@ -33,7 +33,7 @@ export function AnnouncementsScreen() {
           <EmptyState icon={Megaphone} title="No announcements" description="Community notices will appear here." />
         ) : (
           items.map((a) => (
-            <button key={a.id} onClick={() => setActive(a)} className="rounded-card bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md">
+            <button key={a.id} onClick={() => setActive(a)} className="rounded-card living-card border p-4 text-left transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
               <div className="flex items-center justify-between gap-2"><p className="truncate font-medium text-strong">{a.title}</p><Badge tone={TONE[a.priority] ?? 'neutral'} size="sm" dot>{humanize(a.priority)}</Badge></div>
               <p className="mt-1 line-clamp-2 text-sm text-muted">{a.content}</p>
               {a.publishAt && <p className="mt-1.5 text-2xs text-subtle">{timeAgo(a.publishAt)}</p>}

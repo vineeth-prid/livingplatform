@@ -238,7 +238,7 @@ function ArrivalCard({ entry, muted }: { entry: GateEntry; muted?: boolean }) {
   const isVisitor = entry.entryType === 'VISITOR';
 
   return (
-    <div className={cn('rounded-card bg-card p-4 shadow-sm', muted && 'opacity-70')}>
+    <div className={cn('rounded-card living-card border p-4', muted && 'opacity-70')}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-semibold text-strong">

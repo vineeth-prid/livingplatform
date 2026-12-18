@@ -135,7 +135,7 @@ export function BrandMark({
         />
       ) : (
         <span className="flex items-center gap-2" aria-label="Living">
-          <img src="/icon.svg" alt="" className="h-11 w-11 rounded-xl" />
+          <img src="/icon.svg" alt="" className="h-11 w-11 rounded-xl ring-1 ring-[var(--border-default)]" />
           <span className="font-display text-h3 tracking-tight text-strong">Living</span>
         </span>
       )}

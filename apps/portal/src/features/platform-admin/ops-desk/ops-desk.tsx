@@ -56,7 +56,7 @@ export function OpsDeskPage() {
             {items.map((j) => (
               <li key={j.id}>
                 <Link to={`/admin/operations/${j.communityId}/${j.id}` as string}
-                  className="flex items-center justify-between gap-4 rounded-card border border-border-subtle bg-card p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:shadow-ring focus-visible:outline-none">
+                  className="flex items-center justify-between gap-4 rounded-card living-card border p-4 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:shadow-ring focus-visible:outline-none">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-strong">{j.title}</p>
                     <p className="text-xs text-subtle">

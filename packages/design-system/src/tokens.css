@@ -5,45 +5,84 @@
    ============================================================ */
 
 :root {
-  /* ── Pine (primary) ── */
-  --pine-50: #edf3f0;
-  --pine-100: #d5e3dc;
-  --pine-200: #aac7ba;
-  --pine-300: #7ca695;
-  --pine-400: #4e8069;
-  --pine-500: #2e5f49;
-  --pine-600: #234b39;
-  --pine-700: #1b3b2d;
-  --pine-800: #152e24;
-  --pine-900: #0f211a;
-  --pine-950: #0a1611;
+  /* ── Ink & Champagne (Dec 2026) ──
+     Navy is the primary family, Champagne the warm accent, Slate the cool
+     pearl-to-ink neutral. Pine / Stone / Clay stay as aliases so older
+     names (bg-pine-600, --stone-50…) follow the new palette. */
 
-  /* ── Stone (neutral, warm) ── */
-  --stone-50: #faf8f4;
-  --stone-100: #f3efe8;
-  --stone-200: #e7e1d5;
-  --stone-300: #d5ccbc;
-  --stone-400: #b4a995;
-  --stone-500: #8b8171;
-  --stone-600: #6a6255;
-  --stone-700: #4d473f;
-  --stone-800: #322e29;
-  --stone-900: #1e1b18;
-  --stone-950: #14110f;
+  /* ── Navy (primary) — ink at 950 ── */
+  --navy-50: #eef1f8;
+  --navy-100: #dce3f2;
+  --navy-200: #bac6e4;
+  --navy-300: #9db4ea;
+  --navy-400: #6884c4;
+  --navy-500: #3a5596;
+  --navy-600: #27407a;
+  --navy-700: #1b2747;
+  --navy-800: #131c36;
+  --navy-900: #0e1528;
+  --navy-950: #0a0f1e;
 
-  /* ── Clay (accent) ── */
-  --clay-50: #faf0e9;
-  --clay-100: #f3ddcd;
-  --clay-200: #e7bc9e;
-  --clay-300: #d9976d;
-  --clay-400: #c9784a;
-  --clay-500: #b96a43;
-  --clay-600: #9c5636;
-  --clay-700: #7c442c;
-  --clay-800: #5e3423;
-  --clay-900: #40241a;
+  /* ── Slate (neutral) — pearl to ink, a cool blue-grey ── */
+  --slate-50: #f8f8f6;
+  --slate-100: #f0f1f4;
+  --slate-200: #e3e6ed;
+  --slate-300: #cdd2dd;
+  --slate-400: #a3abbe;
+  --slate-500: #7a849c;
+  --slate-600: #5d6a88;
+  --slate-700: #434e68;
+  --slate-800: #2b3449;
+  --slate-900: #161d2e;
+  --slate-950: #0a0f1e;
 
-  /* ── Semantic hues (muted, earthy) ── */
+  /* ── Champagne (accent) ── */
+  --champagne-50: #fbf6ea;
+  --champagne-100: #f5ead0;
+  --champagne-200: #eddcb3;
+  --champagne-300: #e2c994;
+  --champagne-400: #d2ae6b;
+  --champagne-500: #b8924a;
+  --champagne-600: #8a6a2b;
+  --champagne-700: #6b5121;
+  --champagne-800: #4d3a18;
+  --champagne-900: #33260f;
+
+  /* ── Legacy aliases ── */
+  --pine-50: var(--navy-50);
+  --pine-100: var(--navy-100);
+  --pine-200: var(--navy-200);
+  --pine-300: var(--navy-300);
+  --pine-400: var(--navy-400);
+  --pine-500: var(--navy-500);
+  --pine-600: var(--navy-600);
+  --pine-700: var(--navy-700);
+  --pine-800: var(--navy-800);
+  --pine-900: var(--navy-900);
+  --pine-950: var(--navy-950);
+  --stone-50: var(--slate-50);
+  --stone-100: var(--slate-100);
+  --stone-200: var(--slate-200);
+  --stone-300: var(--slate-300);
+  --stone-400: var(--slate-400);
+  --stone-500: var(--slate-500);
+  --stone-600: var(--slate-600);
+  --stone-700: var(--slate-700);
+  --stone-800: var(--slate-800);
+  --stone-900: var(--slate-900);
+  --stone-950: var(--slate-950);
+  --clay-50: var(--champagne-50);
+  --clay-100: var(--champagne-100);
+  --clay-200: var(--champagne-200);
+  --clay-300: var(--champagne-300);
+  --clay-400: var(--champagne-400);
+  --clay-500: var(--champagne-500);
+  --clay-600: var(--champagne-600);
+  --clay-700: var(--champagne-700);
+  --clay-800: var(--champagne-800);
+  --clay-900: var(--champagne-900);
+
+  /* ── Status ── */
   --green-50: #e9f2ec;
   --green-500: #3e7c5a;
   --green-600: #2f6347;
@@ -58,42 +97,42 @@
   --blue-600: #325870;
 
   /* ── Brand aliases ── */
-  --brand-primary: var(--pine-600);
-  --brand-primary-hover: var(--pine-700);
-  --brand-primary-active: var(--pine-800);
-  --brand-secondary: var(--stone-200);
-  --brand-accent: var(--clay-500);
-  --brand-accent-hover: var(--clay-600);
-  --brand-on-primary: var(--stone-50);
-  --brand-on-accent: var(--stone-50);
+  --brand-primary: var(--navy-700);
+  --brand-primary-hover: var(--navy-800);
+  --brand-primary-active: var(--navy-900);
+  --brand-secondary: var(--slate-200);
+  --brand-accent: var(--champagne-300);
+  --brand-accent-hover: var(--champagne-400);
+  --brand-on-primary: #ffffff;
+  --brand-on-accent: var(--navy-950);
 
   /* ── Surfaces ── */
-  --surface-page: var(--stone-50);
+  --surface-page: var(--slate-50);
   --surface-raised: #ffffff;
   --surface-card: #ffffff;
-  --surface-sunken: var(--stone-100);
-  --surface-inverse: var(--stone-950);
-  --surface-tint: var(--pine-50);
-  --surface-scrim: color-mix(in oklab, var(--stone-950) 45%, transparent);
+  --surface-sunken: var(--slate-100);
+  --surface-inverse: var(--navy-950);
+  --surface-tint: var(--navy-50);
+  --surface-scrim: color-mix(in oklab, var(--navy-950) 45%, transparent);
   --surface-glass: color-mix(in oklab, #ffffff 62%, transparent);
 
   /* ── Text ── */
-  --text-strong: var(--stone-950);
-  --text-body: var(--stone-800);
-  --text-muted: var(--stone-600);
-  --text-subtle: var(--stone-500);
-  --text-inverse: var(--stone-50);
-  --text-on-tint: var(--pine-800);
-  --text-brand: var(--pine-600);
-  --text-accent: var(--clay-600);
-  --text-link: var(--pine-600);
+  --text-strong: var(--navy-950);
+  --text-body: var(--slate-800);
+  --text-muted: var(--slate-600);
+  --text-subtle: var(--slate-500);
+  --text-inverse: var(--slate-50);
+  --text-on-tint: var(--navy-700);
+  --text-brand: var(--navy-700);
+  --text-accent: var(--champagne-600);
+  --text-link: var(--navy-600);
 
   /* ── Borders & focus ── */
-  --border-subtle: var(--stone-200);
-  --border-default: var(--stone-300);
-  --border-strong: var(--stone-400);
-  --border-inverse: color-mix(in oklab, var(--stone-50) 16%, transparent);
-  --ring-focus: color-mix(in oklab, var(--pine-500) 55%, transparent);
+  --border-subtle: var(--slate-200);
+  --border-default: var(--slate-300);
+  --border-strong: var(--slate-400);
+  --border-inverse: color-mix(in oklab, var(--slate-50) 16%, transparent);
+  --ring-focus: color-mix(in oklab, var(--navy-500) 55%, transparent);
 
   /* ── Semantic states ── */
   --success-fg: var(--green-600);
@@ -185,7 +224,7 @@
   --radius-chip: var(--radius-pill);
 
   /* ── Elevation (warm, low-opacity, layered) ── */
-  --shadow-color: 28 24% 12%;
+  --shadow-color: 226 50% 8%;
   --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.05);
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 2px 6px hsl(var(--shadow-color) / 0.06);
   --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 8px 20px hsl(var(--shadow-color) / 0.08);
@@ -209,48 +248,49 @@
 }
 
 [data-theme="dark"] {
-  --brand-primary: var(--pine-400);
-  --brand-primary-hover: var(--pine-300);
-  --brand-primary-active: var(--pine-200);
-  --brand-secondary: var(--stone-800);
-  --brand-accent: var(--clay-400);
-  --brand-accent-hover: var(--clay-300);
-  --brand-on-primary: var(--pine-950);
-  --brand-on-accent: var(--stone-950);
+  /* Ink dark: champagne carries the actions, sky blue the accent. */
+  --brand-primary: var(--champagne-300);
+  --brand-primary-hover: var(--champagne-200);
+  --brand-primary-active: var(--champagne-100);
+  --brand-secondary: var(--navy-700);
+  --brand-accent: var(--navy-300);
+  --brand-accent-hover: var(--navy-200);
+  --brand-on-primary: var(--navy-950);
+  --brand-on-accent: var(--navy-950);
 
-  --surface-page: #100e0c;
-  --surface-raised: #1a1714;
-  --surface-card: #1c1915;
-  --surface-sunken: #131110;
-  --surface-inverse: var(--stone-50);
-  --surface-tint: color-mix(in oklab, var(--pine-500) 20%, #100e0c);
+  --surface-page: var(--navy-950);
+  --surface-raised: #141c33;
+  --surface-card: #121a30;
+  --surface-sunken: #0d1325;
+  --surface-inverse: var(--slate-50);
+  --surface-tint: color-mix(in oklab, var(--navy-500) 24%, #0a0f1e);
   --surface-scrim: color-mix(in oklab, #000000 60%, transparent);
-  --surface-glass: color-mix(in oklab, #1c1915 58%, transparent);
+  --surface-glass: color-mix(in oklab, var(--navy-700) 60%, transparent);
 
-  --text-strong: var(--stone-50);
-  --text-body: var(--stone-200);
-  --text-muted: var(--stone-400);
-  --text-subtle: var(--stone-500);
-  --text-inverse: var(--stone-950);
-  --text-on-tint: var(--pine-100);
-  --text-brand: var(--pine-300);
-  --text-accent: var(--clay-300);
-  --text-link: var(--pine-300);
+  --text-strong: #f3f0e8;
+  --text-body: var(--slate-200);
+  --text-muted: var(--slate-400);
+  --text-subtle: var(--slate-500);
+  --text-inverse: var(--navy-950);
+  --text-on-tint: var(--navy-100);
+  --text-brand: var(--champagne-300);
+  --text-accent: var(--champagne-300);
+  --text-link: var(--champagne-300);
 
-  --border-subtle: color-mix(in oklab, var(--stone-50) 8%, transparent);
-  --border-default: color-mix(in oklab, var(--stone-50) 14%, transparent);
-  --border-strong: color-mix(in oklab, var(--stone-50) 22%, transparent);
-  --border-inverse: color-mix(in oklab, var(--stone-950) 16%, transparent);
-  --ring-focus: color-mix(in oklab, var(--pine-300) 55%, transparent);
+  --border-subtle: color-mix(in oklab, #ffffff 7%, transparent);
+  --border-default: color-mix(in oklab, #ffffff 13%, transparent);
+  --border-strong: color-mix(in oklab, #ffffff 22%, transparent);
+  --border-inverse: color-mix(in oklab, var(--navy-950) 16%, transparent);
+  --ring-focus: color-mix(in oklab, var(--champagne-300) 55%, transparent);
 
   --success-fg: #6fb98c;
-  --success-bg: color-mix(in oklab, var(--green-500) 18%, #100e0c);
+  --success-bg: color-mix(in oklab, var(--green-500) 18%, #0a0f1e);
   --warning-fg: #e0b84e;
-  --warning-bg: color-mix(in oklab, var(--amber-500) 18%, #100e0c);
+  --warning-bg: color-mix(in oklab, var(--amber-500) 18%, #0a0f1e);
   --danger-fg: #e08074;
-  --danger-bg: color-mix(in oklab, var(--red-500) 18%, #100e0c);
+  --danger-bg: color-mix(in oklab, var(--red-500) 18%, #0a0f1e);
   --info-fg: #7faac4;
-  --info-bg: color-mix(in oklab, var(--blue-500) 18%, #100e0c);
+  --info-bg: color-mix(in oklab, var(--blue-500) 18%, #0a0f1e);
 
   --shadow-color: 0 0% 0%;
   --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);

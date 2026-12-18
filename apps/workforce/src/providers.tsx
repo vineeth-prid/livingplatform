@@ -17,7 +17,7 @@ persistQueryCache(queryClient);
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
+      <ThemeProvider defaultMode="dark">
         <LivingProvider client={living}>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>

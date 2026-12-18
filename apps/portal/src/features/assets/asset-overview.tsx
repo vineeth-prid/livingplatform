@@ -100,7 +100,7 @@ function RelationCard({ icon: Icon, label, count, onOpen, children }: {
   icon: typeof CalendarClock; label: string; count?: number; onOpen?: () => void; children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-card border border-border-subtle bg-card p-4">
+    <div className="flex flex-col gap-2.5 rounded-card living-card border p-4">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2 text-sm font-medium text-body"><Icon className="h-4 w-4 text-subtle" /> {label}{count != null && count > 0 && <span className="rounded-full bg-sunken px-1.5 text-2xs text-muted">{count}</span>}</span>
         {onOpen && <button onClick={onOpen} aria-label={`Open ${label}`} className="text-subtle transition-colors hover:text-brand"><ArrowUpRight className="h-4 w-4" /></button>}

@@ -69,7 +69,7 @@ export function DialogContent({
                 'pointer-events-auto relative w-full max-w-[560px]',
                 // Tall content scrolls inside the dialog, never off the screen.
                 'max-h-full overflow-y-auto overscroll-contain',
-                'rounded-xl border border-border-subtle bg-card p-6 shadow-floating',
+                'rounded-xl living-glass living-glass-solid border p-6',
                 'focus:outline-none',
                 className,
               )}

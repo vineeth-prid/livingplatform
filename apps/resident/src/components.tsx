@@ -46,7 +46,7 @@ export function QuickAction({
     <motion.div
       whileTap={reduced ? undefined : { scale: 0.96 }}
       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center gap-2 rounded-card bg-card p-3 shadow-sm"
+      className="flex flex-col items-center gap-2 living-card rounded-card border p-3"
     >
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-tint text-brand">
         <Icon className="h-5 w-5" />
@@ -78,7 +78,7 @@ export function ListCard({
     <motion.div
       whileTap={reduced ? undefined : { scale: 0.99 }}
       transition={{ duration: 0.14 }}
-      className={cn('flex items-center gap-3 rounded-card bg-card p-4 shadow-sm', className)}
+      className={cn('flex items-center gap-3 living-card rounded-card border p-4', className)}
     >
       {leading}
       <div className="min-w-0 flex-1">

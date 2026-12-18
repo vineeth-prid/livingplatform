@@ -14,7 +14,7 @@ export function ContractCard({ contract }: { contract: AMCContract }) {
       <motion.div
         whileHover={reduced ? undefined : { y: -2 }}
         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-        className="flex h-full flex-col gap-3 rounded-card border border-border-subtle bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
+        className="flex h-full flex-col gap-3 rounded-card living-card border p-4 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
       >
         <div className="flex items-start justify-between gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tint text-brand"><FileSignature className="h-5 w-5" /></span>

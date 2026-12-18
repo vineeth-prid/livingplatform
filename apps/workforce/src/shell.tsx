@@ -54,9 +54,10 @@ export function MobileShell() {
   }
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-page sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:border-border-subtle sm:shadow-lg sm:overflow-hidden">
+    <div className="relative mx-auto flex h-dvh max-w-md flex-col overflow-hidden bg-page sm:my-4 sm:h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:border-border-subtle sm:shadow-lg">
+      <div className="living-ambient" aria-hidden />
       <OfflineBanner />
-      <main className="flex-1 overflow-y-auto overscroll-contain pb-24">
+      <main className="relative z-[1] flex-1 overflow-y-auto overscroll-contain pb-28">
         <PageFade key={pathname}>
           <Suspense fallback={<LoadingState className="mt-20" label="Loading…" />}>
             <Outlet />
@@ -108,24 +109,40 @@ function BottomNav({ pathname }: { pathname: string }) {
       (t.to !== '/gate' || gateOn),
   );
 
+  const reduced = useReducedMotion();
   return (
+    // Floating glass dock: the active tab sits in a pill that slides between
+    // tabs, and only it shows its label (same pattern as the resident app).
     <nav
       aria-label="Primary"
-      className="absolute inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-raised/90 backdrop-blur-md"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)' }}
     >
-      <ul className="mx-auto flex max-w-md items-stretch justify-around">
+      <ul className="living-glass pointer-events-auto mx-auto flex max-w-md items-stretch gap-1 rounded-pill border p-1.5">
         {tabs.map((t) => {
           const active = t.match(pathname);
           return (
-            <li key={t.to} className="flex-1">
+            <li
+              key={t.to}
+              className={cn('relative', active ? 'flex-[1.6]' : 'flex-1')}
+              style={{ transition: 'flex-grow 380ms var(--ease-out)' }}
+            >
+              {active && (
+                <motion.span
+                  layoutId="dock-pill"
+                  className="absolute inset-0 rounded-pill bg-brand"
+                  style={{ boxShadow: '0 6px 18px color-mix(in oklab, var(--brand-primary) 35%, transparent)' }}
+                  transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                />
+              )}
               <Link
                 to={t.to as string}
                 aria-current={active ? 'page' : undefined}
-                className="flex min-h-[56px] flex-col items-center justify-center gap-1 py-2 focus-visible:outline-none"
+                aria-label={t.label}
+                className="relative flex min-h-[52px] items-center justify-center gap-1.5 rounded-pill px-2 transition-transform focus-visible:shadow-ring focus-visible:outline-none active:scale-[0.96]"
               >
-                <t.icon className={cn('h-5 w-5 transition-colors', active ? 'text-brand' : 'text-subtle')} />
-                <span className={cn('text-2xs font-medium transition-colors', active ? 'text-brand' : 'text-subtle')}>{t.label}</span>
+                <t.icon className={cn('h-5 w-5 shrink-0 transition-colors', active ? 'text-brand-fg' : 'text-muted')} />
+                {active && <span className="truncate text-xs font-semibold text-brand-fg">{t.label}</span>}
               </Link>
             </li>
           );

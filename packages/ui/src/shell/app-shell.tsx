@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useIsDesktop } from '@living/hooks';
@@ -8,6 +8,7 @@ import { Header, type Breadcrumb } from './header';
 import { Sidebar, type NavSection, type NavItem } from './sidebar';
 
 const MotionContent = motion.create(DialogPrimitive.Content);
+const COLLAPSE_KEY = 'living.sidebarCollapsed';
 
 /**
  * The responsive application shell: a fixed sidebar on desktop, a slide-in
@@ -42,9 +43,29 @@ export function AppShell({
   const isDesktop = useIsDesktop();
   const [mobileOpen, setMobileOpen] = useState(false);
   const reduced = useReducedMotion() ?? false;
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1');
+      } catch {
+        /* storage unavailable: keep it for this session only */
+      }
+      return !c;
+    });
+  }, []);
 
   const sidebar = (closeOnNav: boolean) => (
     <Sidebar
+      className={closeOnNav ? undefined : 'rounded-2xl border'}
+      collapsed={!closeOnNav && collapsed}
+      onToggleCollapsed={closeOnNav ? undefined : toggleCollapsed}
       sections={sections}
       activeHref={activeHref}
       header={sidebarHeader}
@@ -60,8 +81,13 @@ export function AppShell({
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-page">
-      {isDesktop && <aside className="shrink-0">{sidebar(false)}</aside>}
+    <div className="relative flex h-dvh overflow-hidden bg-page">
+      <div className="living-ambient" aria-hidden />
+      {isDesktop && (
+        <aside className="relative z-[1] shrink-0 p-3 pr-0">
+          {sidebar(false)}
+        </aside>
+      )}
 
       {!isDesktop && (
         <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -87,7 +113,7 @@ export function AppShell({
         </DialogPrimitive.Root>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
         <Header
           breadcrumbs={breadcrumbs}
           onMenuClick={() => setMobileOpen(true)}

@@ -175,22 +175,24 @@ function MaintenanceDueCard() {
       to={'/maintenance' as string}
       className="mb-6 block rounded-card focus-visible:outline-none focus-visible:shadow-ring"
     >
-      <div className="flex items-center gap-3 rounded-card bg-tint p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-raised text-brand">
-          <Wallet className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-on-tint)] opacity-70">
-            Maintenance {overdue ? 'overdue' : 'due'}
-          </p>
-          <p
-            className="font-display text-h3 leading-none tracking-tight text-[var(--text-on-tint)]"
-            data-numeric
-          >
-            {amount}
-          </p>
+      {/* The money moment: an ink card with a champagne light tracing its edge. */}
+      <div className="living-trace rounded-[calc(var(--radius-xl)+1.5px)] p-[1.5px]">
+        <div className="living-ink rounded-xl p-5">
+          <div className="relative z-[1] flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-champagne-300">
+                Maintenance {overdue ? 'overdue' : 'due'}
+              </p>
+              <p className="mt-2 text-[2rem] font-medium leading-none tracking-tight" data-numeric>
+                {amount}
+              </p>
+            </div>
+            <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-champagne-300 px-4 text-sm font-semibold text-navy-950">
+              <Wallet className="h-4 w-4" />
+              Pay now
+            </span>
+          </div>
         </div>
-        <span className="text-sm font-medium text-[var(--text-on-tint)]">Pay</span>
       </div>
     </Link>
   );

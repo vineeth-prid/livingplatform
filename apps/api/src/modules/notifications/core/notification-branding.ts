@@ -25,7 +25,7 @@ export interface NotificationBrand {
   timezone: string;
 }
 
-const LIVING_GREEN = '#234b39';
+const LIVING_GREEN = '#1b2747'; // Living navy (Ink & Champagne)
 
 export const LIVING_BRAND: NotificationBrand = {
   community_name: 'your community',

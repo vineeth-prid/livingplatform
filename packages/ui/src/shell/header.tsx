@@ -34,7 +34,7 @@ export function Header({
   return (
     <header
       className={cn(
-        'flex h-16 shrink-0 items-center gap-3 border-b border-border-subtle bg-raised/80 px-4 backdrop-blur-md',
+        'living-glass mx-3 mt-3 flex h-14 shrink-0 items-center gap-3 rounded-2xl border px-3 md:ml-3',
         className,
       )}
     >
@@ -70,7 +70,7 @@ export function Header({
       <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
         <button
           onClick={onSearchClick}
-          className="inline-flex h-9 items-center gap-2 rounded-control border border-border bg-page px-3 text-sm text-subtle transition-colors hover:text-body"
+          className="inline-flex h-9 items-center gap-2 rounded-pill border border-border-subtle bg-[color-mix(in_srgb,var(--surface-page)_60%,transparent)] px-3 text-sm text-subtle transition-colors hover:text-body"
           aria-label="Search (Command-K)"
         >
           <Search className="h-3.5 w-3.5" />

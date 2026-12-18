@@ -104,7 +104,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                   aria-label="Command palette"
                   className={cn(
                     'pointer-events-auto w-full max-w-[600px] max-h-full',
-                    'overflow-hidden rounded-xl border border-border-subtle bg-card shadow-floating',
+                    'overflow-hidden rounded-xl living-glass living-glass-solid border ',
                   )}
                 >
                 <Command

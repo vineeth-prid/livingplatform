@@ -46,7 +46,7 @@ export function AnnouncementBanner() {
           exit={{ opacity: 0, y: -16 }}
           className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto max-w-md"
         >
-          <div className="flex items-start gap-3 rounded-card border border-border-subtle bg-card p-3 shadow-floating">
+          <div className="flex items-start gap-3 rounded-card living-card border p-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
               <Megaphone className="h-4 w-4" />
             </span>
