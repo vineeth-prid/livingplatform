@@ -10,6 +10,7 @@ import { PERMISSIONS, ROLE_KEYS } from '../../rbac/rbac.constants';
 import { formatServiceRequestNumber } from '../../service-request/service-request.service';
 import { formatTicketNumber } from '../../ticket/ticket.service';
 import { formatWorkOrderNumber } from '../../work-order/work-order.service';
+import { formatQuotationNumber } from '../../procurement/quotation-math';
 import { NotificationPreferenceService } from '../preferences/notification-preference.service';
 import { NOTIFICATION_TEMPLATES } from '../notification.constants';
 import type { NotificationChannelName } from './notification-channel.interface';
@@ -53,6 +54,22 @@ const EVENT_MAP: Partial<Record<string, EventBinding>> = {
   [DomainEventName.VacateNoticeRaised]: {
     event: NotificationEvent.VACATE_NOTICE_RAISED,
     template: NOTIFICATION_TEMPLATES.VACATE_NOTICE_RAISED,
+  },
+  [DomainEventName.InspectionScheduled]: {
+    event: NotificationEvent.INSPECTION_SCHEDULED,
+    template: NOTIFICATION_TEMPLATES.INSPECTION_SCHEDULED,
+  },
+  [DomainEventName.QuotationSubmitted]: {
+    event: NotificationEvent.QUOTATION_SUBMITTED,
+    template: NOTIFICATION_TEMPLATES.QUOTATION_SUBMITTED,
+  },
+  [DomainEventName.ApprovalRequired]: {
+    event: NotificationEvent.APPROVAL_REQUIRED,
+    template: NOTIFICATION_TEMPLATES.APPROVAL_REQUIRED,
+  },
+  [DomainEventName.QuotationDecided]: {
+    event: NotificationEvent.QUOTATION_DECIDED,
+    template: NOTIFICATION_TEMPLATES.QUOTATION_DECIDED,
   },
   [DomainEventName.PaymentSucceeded]: {
     event: NotificationEvent.PAYMENT_SUCCESS,
@@ -256,6 +273,9 @@ export class NotificationRouterService {
       return;
     }
 
+    // A tap on a push or in-app message opens the message's own link (e.g. the
+    // approval screen, P2-12) — the same `*_link` value the email carries.
+    const link = Object.entries(variables).find(([k, v]) => k.endsWith('_link') && typeof v === 'string' && v)?.[1] as string | undefined;
     await this.dispatcher.dispatch(
       {
         channel,
@@ -264,6 +284,7 @@ export class NotificationRouterService {
         html: channel === 'email' ? rendered.html : undefined,
         text: rendered.text,
         fromName: rendered.brand.branded ? rendered.brand.sender_name : undefined,
+        ...((channel === 'push' || channel === 'inapp') && link ? { channelData: { url: link } } : {}),
       },
       { ...ctx, template: override ? `${binding.event}:custom` : template },
     );
@@ -587,6 +608,129 @@ export class NotificationRouterService {
         return messages.length > 0 ? messages : null;
       }
 
+      // ── Procurement (P2-08). entityId is the work order. ──
+      case DomainEventName.InspectionScheduled: {
+        const visit = event.data.siteVisitId
+          ? await this.prisma.siteVisit.findUnique({
+              where: { id: event.data.siteVisitId },
+              select: {
+                scheduledAt: true, vendorId: true, vendor: { select: { name: true } },
+                workOrder: { select: { number: true, title: true, unitId: true, unit: { select: { unitNumber: true } } } },
+              },
+            })
+          : null;
+        if (!visit || !communityId) return null;
+        const variables = {
+          vendor_name: visit.vendor.name,
+          work_order_number: formatWorkOrderNumber(visit.workOrder.number),
+          work_title: visit.workOrder.title,
+          unit_number: visit.workOrder.unit?.unitNumber ?? '',
+          visit_date: formatDate(visit.scheduledAt, tz),
+        };
+        // The vendor, and whoever lives in the unit — someone has to let them in.
+        const occupants = visit.workOrder.unitId
+          ? await this.prisma.residentUnit.findMany({
+              where: { unitId: visit.workOrder.unitId, status: 'ACTIVE', moveOutDate: null },
+              select: { residentId: true },
+            })
+          : [];
+        return [
+          {
+            recipient: { vendorId: visit.vendorId, communityId },
+            variables: { ...variables, recipient_name: visit.vendor.name, work_order_link: workforceLink('/visits') },
+          },
+          ...occupants.map((o) => ({ recipient: { residentId: o.residentId, communityId }, variables })),
+        ];
+      }
+
+      case DomainEventName.QuotationSubmitted: {
+        const q = event.data.quotationId ? await this.quotationFor(event.data.quotationId) : null;
+        if (!q) return null;
+        const variables = {
+          vendor_name: q.vendor.name,
+          quotation_number: formatQuotationNumber(q.number, q.version),
+          quotation_total: this.money(q.total),
+          work_order_number: formatWorkOrderNumber(q.workOrder.number),
+          work_title: q.workOrder.title,
+          work_order_link: `${this.links.portal}/admin/operations/${communityId}/${event.entityId}`,
+        };
+        const ops = await this.usersWithRole(ROLE_KEYS.LIVING_OPS);
+        return ops.length
+          ? ops.map((u) => ({ recipient: { userId: u.id, email: u.email, name: u.firstName }, variables: { ...variables, recipient_name: u.firstName } }))
+          : null;
+      }
+
+      case DomainEventName.ApprovalRequired: {
+        if (!communityId) return null;
+        const job = await this.prisma.workOrder.findUnique({
+          where: { id: event.entityId },
+          select: {
+            number: true, title: true, unit: { select: { unitNumber: true } },
+            community: { select: { tenantId: true, settings: { select: { ownerApprovalLimit: true } } } },
+            quotations: { where: { status: 'SUBMITTED' }, select: { total: true } },
+          },
+        });
+        if (!job || job.quotations.length === 0) return null;
+        const lowest = Math.min(...job.quotations.map((q) => Number(q.total)));
+        const limit = job.community.settings?.ownerApprovalLimit;
+        // A property manager hears of it only when they could actually decide it;
+        // otherwise (or with no limit set) it is the owner's alone (P2-07).
+        const pmMayDecide = limit != null && lowest <= Number(limit);
+        let approvers = await this.approversFor(communityId, PERMISSIONS.QUOTATION_APPROVE);
+        if (!pmMayDecide) {
+          const owners = new Set(
+            (await this.prisma.userRole.findMany({
+              where: {
+                role: { key: ROLE_KEYS.PROPERTY_OWNER },
+                OR: [{ communityId }, { communityId: null, user: { tenantId: job.community.tenantId } }],
+              },
+              select: { userId: true },
+            })).map((r) => r.userId),
+          );
+          approvers = approvers.filter((a) => owners.has(a.id));
+        }
+        const variables = {
+          quotation_count: String(job.quotations.length),
+          quotation_total: this.money(lowest),
+          work_order_number: formatWorkOrderNumber(job.number),
+          work_title: job.title,
+          unit_number: job.unit?.unitNumber ?? '',
+          approval_link: residentLink(`/approvals/${event.entityId}`),
+        };
+        return approvers.length
+          ? approvers.map((a) => ({ recipient: { userId: a.id, email: a.email, name: a.firstName }, variables: { ...variables, recipient_name: a.firstName } }))
+          : null;
+      }
+
+      case DomainEventName.QuotationDecided: {
+        const decision = event.data.decision;
+        const quotes = await this.prisma.quotation.findMany({
+          where: { workOrderId: event.entityId, status: { in: ['SUBMITTED', 'ACCEPTED', 'REJECTED'] } },
+          select: {
+            id: true, number: true, version: true, status: true, vendorId: true, decisionReason: true,
+            vendor: { select: { name: true } }, workOrder: { select: { number: true, title: true } },
+          },
+          orderBy: { updatedAt: 'desc' },
+          take: 20,
+        });
+        if (!communityId || quotes.length === 0) return null;
+        const words = (status: string) =>
+          decision === 'REQUOTE' ? 'returned for a revised quote' : status === 'ACCEPTED' ? 'accepted' : 'not accepted';
+        // One message per vendor, about their latest quote on this job.
+        const latest = [...new Map(quotes.map((q) => [q.vendorId, q])).values()];
+        return latest.map((q) => ({
+          recipient: { vendorId: q.vendorId, communityId },
+          variables: {
+            recipient_name: q.vendor.name,
+            quotation_number: formatQuotationNumber(q.number, q.version),
+            decision: words(q.status),
+            work_order_number: formatWorkOrderNumber(q.workOrder.number),
+            work_title: q.workOrder.title,
+            update_description: q.decisionReason ?? '',
+          },
+        }));
+      }
+
       case DomainEventName.VacateNoticeRaised: {
         const notice = await this.prisma.vacateNotice.findUnique({
           where: { id: event.entityId },
@@ -731,6 +875,24 @@ export class NotificationRouterService {
           .catch((err: Error) => this.logger.warn(`Announcement ${channel} failed: ${err.message}`));
       }
     }
+  }
+
+  private quotationFor(id: string) {
+    return this.prisma.quotation.findUnique({
+      where: { id },
+      select: {
+        number: true, version: true, total: true, vendor: { select: { name: true } },
+        workOrder: { select: { number: true, title: true } },
+      },
+    });
+  }
+
+  private usersWithRole(key: string) {
+    return this.prisma.user.findMany({
+      where: { status: 'ACTIVE', deletedAt: null, roles: { some: { role: { key } } } },
+      select: { id: true, email: true, firstName: true },
+      take: 25,
+    });
   }
 
   private money(amount: unknown, currency?: string | null): string {

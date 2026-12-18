@@ -5,6 +5,7 @@ import { BrandMark, EmptyState, Skeleton } from '@living/ui';
 import { JobCard, ProfileNotLinked, Section } from '../components';
 import { useMyJobs } from '../jobs';
 import { useWorker } from '../worker';
+import { SiteVisitsSection } from './site-visits';
 
 function greeting(now = new Date()) {
   const h = now.getHours();
@@ -33,6 +34,10 @@ export function TodayScreen() {
           {greeting()}{session?.user.firstName ? `, ${session.user.firstName}` : ''}.
         </h1>
       </div>
+
+      {/* Vendors: inspections they are booked for (Standalone P2-13) — shown
+          even when no job is assigned yet, which is the usual case for them. */}
+      <SiteVisitsSection />
 
       {!isLinked && !workerLoading ? (
         <ProfileNotLinked />

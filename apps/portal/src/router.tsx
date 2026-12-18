@@ -51,6 +51,10 @@ const PlatformSystemPage = lazy(() => import('./features/platform-admin/platform
 const PlatformNotificationsPage = lazy(() => import('./features/platform-admin/platform-notifications').then((m) => ({ default: m.PlatformNotificationsPage })));
 const PlatformWhatsAppPage = lazy(() => import('./features/platform-admin/platform-whatsapp').then((m) => ({ default: m.PlatformWhatsAppPage })));
 const PlatformPaymentsPage = lazy(() => import('./features/platform-admin/platform-payments').then((m) => ({ default: m.PlatformPaymentsPage })));
+const OpsDeskPage = lazy(() => import('./features/platform-admin/ops-desk/ops-desk').then((m) => ({ default: m.OpsDeskPage })));
+const OpsJobPage = lazy(() => import('./features/platform-admin/ops-desk/ops-desk').then((m) => ({ default: m.OpsJobPage })));
+const ApprovalsPage = lazy(() => import('./features/procurement/approvals').then((m) => ({ default: m.ApprovalsPage })));
+const ApprovalDetailPage = lazy(() => import('./features/procurement/approvals').then((m) => ({ default: m.ApprovalDetailPage })));
 
 // Payments & Maintenance Billing (Sprint 11).
 const PaymentSettingsPage = lazy(() => import('./features/billing/payment-settings').then((m) => ({ default: m.PaymentSettingsPage })));
@@ -126,6 +130,10 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => dashboardRoute, path: '/admin/payments', component: PlatformPaymentsPage }),
     createRoute({ getParentRoute: () => dashboardRoute, path: '/admin/business', component: PlatformBusinessPage }),
     createRoute({ getParentRoute: () => dashboardRoute, path: '/admin/communities', component: AdminCommunitiesPage }),
+    page('/admin/operations', OpsDeskPage),
+    detailPage('/admin/operations/$communityId/$workOrderId', OpsJobPage),
+    page('/approvals', ApprovalsPage),
+    detailPage('/approvals/$workOrderId', ApprovalDetailPage),
 
     // Community & People Management (this sprint)
     page('/community', CommunityOverviewPage),

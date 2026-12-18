@@ -510,7 +510,7 @@ const STANDALONE_PRESET = {
   servicesEnabled: false,
   gateManagementEnabled: false,
   amenitiesEnabled: false,
-  procurementEnabled: false,
+  procurementEnabled: true, // P2-09
   ownerApprovalLimit: null,
   billingMode: 'VENDOR_DIRECT',
 } as const;

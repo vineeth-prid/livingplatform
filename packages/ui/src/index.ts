@@ -42,6 +42,7 @@ export { FilterBar, FilterSelect } from './components/filter-bar';
 export { money, printDocument, renderDocumentHtml, type PrintableDocument } from './documents/print-document';
 export { paymentReceiptDocument, printPaymentReceipt } from './documents/payment-receipt';
 export { printVendorDocument, vendorDocument, type VendorDocumentKind } from './documents/vendor-documents';
+export { printQuotation, quotationDocument } from './documents/quotation-document';
 
 // ── States ──
 export { EmptyState } from './components/empty-state';

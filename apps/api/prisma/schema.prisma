@@ -275,6 +275,8 @@ enum WorkOrderStatus {
 enum WorkEvidenceStage {
   BEFORE
   AFTER
+  /// Site-visit photos taken before any quotation (P2-04).
+  INSPECTION
 }
 
 enum WorkOrderOriginType {
@@ -303,6 +305,12 @@ enum WorkOrderEventType {
   CANCELLED
   /// Actual cost recorded or corrected (mirrored into the expense ledger).
   COST_RECORDED
+  // Procurement (standalone properties, P2-01).
+  ESCALATED
+  INSPECTION_SCHEDULED
+  INSPECTION_DONE
+  QUOTATION_SUBMITTED
+  QUOTATION_ACCEPTED
 }
 
 // ── Asset Foundation (Sprint 7) ──────────────────────────────────────────────
@@ -520,6 +528,8 @@ model Community {
   amenities        Amenity[]
   documents        CommunityDocument[]
   vacateNotices    VacateNotice[]
+  siteVisits       SiteVisit[]
+  quotations       Quotation[]
   settings         CommunitySettings?
   residents        Resident[]
   staff            Staff[]
@@ -1333,6 +1343,9 @@ model Vendor {
   createdById String?
   updatedById String?
 
+  siteVisits SiteVisit[]
+  quotations Quotation[]
+
   @@index([tenantId])
   @@index([category])
   @@index([status])
@@ -1776,6 +1789,12 @@ model WorkOrder {
   attachments WorkOrderAttachment[]
   timeline    WorkOrderTimeline[]
 
+  /// Handed to Living's ops desk for inspection and quotations (P2-02).
+  escalatedAt   DateTime?
+  escalatedById String?
+  siteVisits    SiteVisit[]
+  quotations    Quotation[]
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
@@ -1791,6 +1810,7 @@ model WorkOrder {
   @@index([originType, originId])
   @@index([assetId])
   @@index([createdAt])
+  @@index([escalatedAt])
   @@map("work_orders")
 }
 
@@ -2506,6 +2526,10 @@ enum NotificationEvent {
   GATE_ENTRY_DECIDED
   /// Standalone P1-08 — an occupant gave notice to vacate.
   VACATE_NOTICE_RAISED
+  INSPECTION_SCHEDULED
+  QUOTATION_SUBMITTED
+  APPROVAL_REQUIRED
+  QUOTATION_DECIDED
 }
 
 /// One Razorpay account per (community, purpose). Community-specific and never
@@ -3397,4 +3421,113 @@ model VendorPayoutLine {
 
   @@index([payoutId])
   @@map("vendor_payout_lines")
+}
+
+// ── Procurement (Standalone Property P2) ─────────────────────────────────────
+
+enum SiteVisitStatus {
+  SCHEDULED
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+enum QuotationStatus {
+  DRAFT
+  SUBMITTED
+  REVISED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  WITHDRAWN
+}
+
+enum QuotationLineKind {
+  LABOUR
+  MATERIAL
+  OTHER
+}
+
+/// A vendor inspecting a job before quoting. Several vendors can inspect one job;
+/// photos are WorkOrderAttachment rows with stage INSPECTION.
+model SiteVisit {
+  id          String          @id @default(cuid())
+  communityId String
+  community   Community       @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  workOrderId String
+  workOrder   WorkOrder       @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  vendorId    String
+  vendor      Vendor          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  status      SiteVisitStatus @default(SCHEDULED)
+  scheduledAt DateTime
+  confirmedAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  findings    String?
+  notes       String?
+
+  scheduledById String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([workOrderId])
+  @@index([vendorId, status])
+  @@index([communityId])
+  @@map("site_visits")
+}
+
+/// A vendor's price for a job. Revising keeps the number and bumps the version;
+/// accepting one rejects its siblings and approves the work order (P2-06).
+model Quotation {
+  id          String          @id @default(cuid())
+  /// Numbered per tenant: QTN-000123 (built in the service).
+  tenantId    String
+  number      Int
+  version     Int             @default(1)
+  communityId String
+  community   Community       @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  workOrderId String
+  workOrder   WorkOrder       @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  vendorId    String
+  vendor      Vendor          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  status      QuotationStatus @default(SUBMITTED)
+  validUntil  DateTime
+  subtotal    Decimal         @db.Decimal(14, 2)
+  tax         Decimal         @db.Decimal(14, 2)
+  total       Decimal         @db.Decimal(14, 2)
+  notes       String?
+  lines       QuotationLine[]
+
+  submittedById  String
+  decidedById    String?
+  decidedAt      DateTime?
+  decisionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, number, version])
+  @@index([workOrderId, status])
+  @@index([vendorId])
+  @@index([communityId])
+  @@index([status, validUntil])
+  @@map("quotations")
+}
+
+model QuotationLine {
+  id          String            @id @default(cuid())
+  quotationId String
+  quotation   Quotation         @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  kind        QuotationLineKind
+  description String
+  qty         Decimal           @db.Decimal(12, 3)
+  unitPrice   Decimal           @db.Decimal(14, 2)
+  /// Percent, e.g. 18.00.
+  taxRate     Decimal           @default(0) @db.Decimal(5, 2)
+  /// qty × unitPrice, before tax, rounded to the paisa.
+  amount      Decimal           @db.Decimal(14, 2)
+  sortOrder   Int               @default(0)
+
+  @@index([quotationId])
+  @@map("quotation_lines")
 }

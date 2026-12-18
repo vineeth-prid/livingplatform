@@ -94,6 +94,11 @@ export const VARIABLES = {
   move_out_date: { label: 'Intended move-out date', sample: '31 Jan 2027' },
   vacate_reason: { label: 'Reason for leaving', sample: 'Relocating for work' },
   notice_link: { label: 'Notice link', sample: 'https://platform.example.com/units/vacate-notices' },
+  vendor_name: { label: 'Vendor name', sample: 'Ramesh Plumbing' },
+  quotation_number: { label: 'Quotation number', sample: 'QTN-000123' },
+  quotation_total: { label: 'Quotation total', sample: '₹4,720.00' },
+  quotation_count: { label: 'Quotations waiting', sample: '2' },
+  decision: { label: 'Decision', sample: 'accepted' },
 
   username: { label: 'Username', sample: '9820000001' },
   app_link: { label: 'App link', sample: 'https://resident.example.com' },
@@ -422,6 +427,72 @@ View Notice: {{notice_link}}
 ${signOff}`,
   },
 
+  [NOTIFICATION_TEMPLATES.INSPECTION_SCHEDULED]: {
+    variables: ['recipient_name', 'vendor_name', 'work_order_number', 'work_title', 'unit_number', 'visit_date', 'work_order_link'],
+    required: ['vendor_name', 'work_order_number', 'work_title', 'visit_date'],
+    subject: 'Site visit scheduled — {{work_order_number}}',
+    text: `*Site Visit Scheduled – {{work_order_number}}*
+
+${greeting}
+
+{{vendor_name}} will inspect "{{work_title}}" before quoting.
+
+Visit On: {{visit_date}}
+{{#if unit_number}}Unit: {{unit_number}}
+{{/if}}{{#if work_order_link}}
+View Job: {{work_order_link}}
+{{/if}}
+${signOff}`,
+  },
+
+  [NOTIFICATION_TEMPLATES.QUOTATION_SUBMITTED]: {
+    variables: ['recipient_name', 'vendor_name', 'quotation_number', 'quotation_total', 'work_order_number', 'work_title', 'work_order_link'],
+    required: ['vendor_name', 'quotation_number', 'quotation_total', 'work_title'],
+    subject: 'Quotation received — {{quotation_number}}',
+    text: `*Quotation Received – {{quotation_number}}*
+
+${greeting}
+
+{{vendor_name}} has quoted {{quotation_total}} for "{{work_title}}" ({{work_order_number}}).
+{{#if work_order_link}}
+View Job: {{work_order_link}}
+{{/if}}
+${signOff}`,
+  },
+
+  [NOTIFICATION_TEMPLATES.APPROVAL_REQUIRED]: {
+    variables: ['recipient_name', 'quotation_count', 'quotation_total', 'work_order_number', 'work_title', 'unit_number', 'approval_link'],
+    required: ['quotation_count', 'quotation_total', 'work_title'],
+    subject: 'Your approval is needed — {{work_order_number}}',
+    text: `*Approval Needed – {{work_order_number}}*
+
+${greeting}
+
+{{quotation_count}} quotation(s) for "{{work_title}}" are waiting for your decision.
+
+Lowest Quote: {{quotation_total}}
+{{#if unit_number}}Unit: {{unit_number}}
+{{/if}}{{#if approval_link}}
+Compare And Decide: {{approval_link}}
+{{/if}}
+${signOff}`,
+  },
+
+  [NOTIFICATION_TEMPLATES.QUOTATION_DECIDED]: {
+    variables: ['recipient_name', 'quotation_number', 'decision', 'work_order_number', 'work_title', 'update_description'],
+    required: ['quotation_number', 'decision', 'work_title'],
+    subject: 'Quotation {{decision}} — {{quotation_number}}',
+    text: `*Quotation {{decision}} – {{quotation_number}}*
+
+${greeting}
+
+Your quotation for "{{work_title}}" ({{work_order_number}}) was {{decision}}.
+{{#if update_description}}
+{{update_description}}
+{{/if}}
+${signOff}`,
+  },
+
   [NOTIFICATION_TEMPLATES.WORK_ORDER_UPDATED]: {
     variables: ['recipient_name', 'work_order_number', 'work_title', 'status', 'update_description', 'expected_completion', 'work_order_link'],
     required: ['work_order_number', 'work_title', 'status'],
@@ -498,6 +569,10 @@ export const EVENT_TEMPLATE: Record<string, string> = {
   [NotificationEvent.PASSWORD_RESET]: NOTIFICATION_TEMPLATES.PASSWORD_RESET,
   [NotificationEvent.WELCOME]: NOTIFICATION_TEMPLATES.WELCOME,
   [NotificationEvent.VACATE_NOTICE_RAISED]: NOTIFICATION_TEMPLATES.VACATE_NOTICE_RAISED,
+  [NotificationEvent.INSPECTION_SCHEDULED]: NOTIFICATION_TEMPLATES.INSPECTION_SCHEDULED,
+  [NotificationEvent.QUOTATION_SUBMITTED]: NOTIFICATION_TEMPLATES.QUOTATION_SUBMITTED,
+  [NotificationEvent.APPROVAL_REQUIRED]: NOTIFICATION_TEMPLATES.APPROVAL_REQUIRED,
+  [NotificationEvent.QUOTATION_DECIDED]: NOTIFICATION_TEMPLATES.QUOTATION_DECIDED,
 };
 
 /** Variables a template may reference: its own plus the branding set. */

@@ -34,7 +34,14 @@ const WHATSAPP_BY_DEFAULT = new Set<NotificationEvent>([
  * Reaches owners and platform admins on every channel (P1-08): in-app and push
  * always, email and WhatsApp unless the community's per-event row turns them off.
  */
-const ALL_CHANNELS_BY_DEFAULT = new Set<NotificationEvent>([NotificationEvent.VACATE_NOTICE_RAISED]);
+const ALL_CHANNELS_BY_DEFAULT = new Set<NotificationEvent>([
+  NotificationEvent.VACATE_NOTICE_RAISED,
+  // Procurement (P2-08): a decision waits on these, so every channel by default.
+  NotificationEvent.INSPECTION_SCHEDULED,
+  NotificationEvent.QUOTATION_SUBMITTED,
+  NotificationEvent.APPROVAL_REQUIRED,
+  NotificationEvent.QUOTATION_DECIDED,
+]);
 
 const GATE_EVENTS = new Set<NotificationEvent>([
   NotificationEvent.GATE_ENTRY_ARRIVED,

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo } from 'react';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   Activity, BellRing, Boxes, Building2, CalendarCheck, CalendarClock, CreditCard, DoorOpen,
-  FileSignature, FileText, Hammer, HandCoins, HardHat, LayoutDashboard, LifeBuoy, Megaphone, MessageCircle,
+  FileSignature, FileText, Hammer, HandCoins, HardHat, Headset, Inbox, LayoutDashboard, LifeBuoy, Megaphone, MessageCircle,
   Package, Receipt, ReceiptIndianRupee, Server, Settings, ShieldCheck, Sparkles, Store, Tags, TrendingUp, Truck,
   User, UserRound, Users, Wallet, Wrench,
 } from 'lucide-react';
@@ -34,6 +34,7 @@ export const sections: NavSection[] = [
       { label: 'Tickets', icon: LifeBuoy, href: '/tickets' },
       { label: 'Service requests', icon: Wrench, href: '/service-requests' },
       { label: 'Work orders', icon: Hammer, href: '/work-orders' },
+      { label: 'Approvals', icon: Inbox, href: '/approvals' },
       { label: 'Assets', icon: Boxes, href: '/assets' },
       { label: 'Maintenance', icon: CalendarClock, href: '/maintenance' },
       { label: 'AMC', icon: FileSignature, href: '/amc' },
@@ -97,8 +98,22 @@ const adminSection: NavSection = {
     { label: 'Payments', icon: CreditCard, href: '/admin/payments' },
     { label: 'Business', icon: TrendingUp, href: '/admin/business' },
     { label: 'Community management', icon: ShieldCheck, href: '/admin/communities' },
+    { label: 'Operations desk', icon: Headset, href: '/admin/operations' },
   ],
 };
+
+/**
+ * Platform roles see only what they can open: Living Operations gets the desk
+ * and nothing else (P2-03); a platform admin holds every permission.
+ */
+export function platformNav(has: (p: string) => boolean): NavSection {
+  return {
+    ...adminSection,
+    items: adminSection.items.filter((i) =>
+      i.href === '/admin/operations' ? has('procurement:dispatch') : has('tenant:read'),
+    ),
+  };
+}
 
 /**
  * Drop nav items whose community module is switched off.
@@ -114,11 +129,15 @@ export function applyModuleToggles(
     services: boolean;
     gateManagement?: boolean;
     amenities?: boolean;
+    procurement?: boolean;
   },
   canReadExpenses: boolean,
   canReadVendorFinance = true,
+  canApproveQuotes = false,
 ): NavSection[] {
   const hidden = new Set<string>();
+  // Quotation approvals: standalone properties only, owner and property manager.
+  if (!features.procurement || !canApproveQuotes) hidden.add('/approvals');
   if (!canReadVendorFinance) hidden.add('/vendor-payouts');
   if (!features.maintenanceBilling) {
     hidden.add('/billing');
@@ -179,24 +198,27 @@ export function DashboardLayout() {
   }, [isPlatform]);
   const canReadExpenses = hasPermission('expense:read');
   const canReadVendorFinance = hasPermission('vendor-finance:read');
+  const canApproveQuotes = hasPermission('quotation:approve');
   const operatingModel = community?.operatingModel;
   const visibleSections = useMemo(
     () =>
       isPlatform
-        ? [adminSection]
+        ? [platformNav(hasPermission)]
         : applyVocabulary(
-            applyModuleToggles(sections, features, canReadExpenses, canReadVendorFinance),
+            applyModuleToggles(sections, features, canReadExpenses, canReadVendorFinance, canApproveQuotes),
             vocabulary(operatingModel),
           ),
-    [isPlatform, features, canReadExpenses, canReadVendorFinance, operatingModel],
+    [isPlatform, hasPermission, features, canReadExpenses, canReadVendorFinance, canApproveQuotes, operatingModel],
   );
 
-  // A Platform Admin has no operational dashboard — land them on the executive one.
+  // A Platform Admin has no operational dashboard — land them on the executive
+  // one; Living Operations lands on the desk, the only screen it has.
+  const platformHome = hasPermission('tenant:read') ? '/admin/dashboard' : '/admin/operations';
   useEffect(() => {
     if (isPlatform && pathname === '/') {
-      navigate({ to: '/admin/dashboard', replace: true });
+      navigate({ to: platformHome, replace: true });
     }
-  }, [isPlatform, pathname, navigate]);
+  }, [isPlatform, pathname, navigate, platformHome]);
 
   // Register global command-palette actions for navigation.
   useEffect(() => {

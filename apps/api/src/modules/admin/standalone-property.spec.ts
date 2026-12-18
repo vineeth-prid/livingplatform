@@ -264,7 +264,7 @@ describe('Standalone P1 — provisionProperty (P1-01, P1-03)', () => {
     const community = tx.community.create.mock.calls[0][0].data;
     expect(community).toMatchObject({ operatingModel: 'STANDALONE_PROPERTY', code: 'SAI', tenantId: 't-new' });
     expect(community.settings.create).toMatchObject({
-      gateManagementEnabled: false, amenitiesEnabled: false, maintenanceBillingEnabled: false, procurementEnabled: false,
+      gateManagementEnabled: false, amenitiesEnabled: false, maintenanceBillingEnabled: false, procurementEnabled: true,
     });
     expect(tx.block.create.mock.calls[0][0].data.name).toBe('Main Building');
     expect(tx.unit.create).toHaveBeenCalledTimes(4);

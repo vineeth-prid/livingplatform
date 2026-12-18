@@ -29,7 +29,11 @@ DECLARE
     -- Sprint 13 — Gate Management
     'gates','gate_entries',
     -- Standalone P1
-    'vacate_notices'
+    'vacate_notices',
+    -- Standalone P2
+    'site_visits','quotations','quotation_lines',
+    -- Standalone P2
+    'site_visits','quotations','quotation_lines'
   ];
 BEGIN
   FOREACH t IN ARRAY tables LOOP

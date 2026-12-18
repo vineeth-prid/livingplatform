@@ -14,6 +14,7 @@ import { CreateRequestSheet } from '../create-request-sheet';
 import { living } from '../lib/living';
 import { useMyRequests } from '../queries';
 import { ListCard, QuickAction, Section, StatusPill } from '../components';
+import { ApprovalsCard } from './approvals';
 
 function greeting(now = new Date()) {
   const h = now.getHours();
@@ -76,6 +77,8 @@ export function HomeScreen() {
           landlord's dues — the API returns nothing for them either way, so this
           only avoids an empty card that reads like something is broken. */}
       {features.maintenanceBilling && ownsAUnit && <MaintenanceDueCard />}
+      {/* Owners: quotations waiting on their decision (P2-12). */}
+      <ApprovalsCard />
 
       {/* Quick actions lead — this is what people open the app to do. */}
       <Section title="Quick actions">

@@ -48,6 +48,7 @@ function build(opts: {
     {} as never,
     {} as never,
     autoAssign as never,
+    { assertMayApprove: jest.fn() } as never,
   );
   // Silence the expected error log in the "never throws" case.
   jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -143,6 +144,7 @@ describe('manual work orders reach the same picker', () => {
     const svc = new WorkOrderService(
       {} as never, {} as never, {} as never, {} as never, {} as never, {} as never,
       { pick: jest.fn(() => Promise.resolve(picked)) } as never,
+      { assertMayApprove: jest.fn() } as never,
     );
     const created = {
       id: 'wo-1', communityId: 'c-1', assetId: 'a-1', number: 1,

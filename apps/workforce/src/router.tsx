@@ -15,6 +15,7 @@ const ActivityScreen = named('ActivityScreen', () => import('./screens/activity'
 const ProfileScreen = named('ProfileScreen', () => import('./screens/profile'));
 const GateScreen = named('GateScreen', () => import('./screens/gate'));
 const EarningsScreen = named('EarningsScreen', () => import('./screens/earnings'));
+const SiteVisitScreen = named('SiteVisitScreen', () => import('./screens/site-visits'));
 
 const rootRoute = createRootRoute({ component: Outlet });
 
@@ -33,6 +34,7 @@ const routeTree = rootRoute.addChildren([
     tab('/gate', GateScreen),
     tab('/activity', ActivityScreen),
     tab('/earnings', EarningsScreen),
+    tab('/visits/$visitId', SiteVisitScreen),
     tab('/profile', ProfileScreen),
   ]),
 ]);

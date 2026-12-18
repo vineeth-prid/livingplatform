@@ -59,6 +59,11 @@ export const DomainEventName = {
   WorkClosed: 'work_order.closed',
   // Standalone P1 — an occupant gave notice to vacate.
   VacateNoticeRaised: 'vacate_notice.raised',
+  // Standalone P2 — procurement. entityId is the work order throughout.
+  InspectionScheduled: 'procurement.inspection_scheduled',
+  QuotationSubmitted: 'procurement.quotation_submitted',
+  ApprovalRequired: 'procurement.approval_required',
+  QuotationDecided: 'procurement.quotation_decided',
   // Sprint 7 — Asset Foundation
   AssetCreated: 'asset.created',
   AssetUpdated: 'asset.updated',
@@ -396,7 +401,21 @@ export type DomainEvent =
   | PaymentEvent
   | WhatsAppSessionEvent
   | GateEntryEvent
-  | VacateNoticeEvent;
+  | VacateNoticeEvent
+  | ProcurementEvent;
+
+export type ProcurementEvent = DomainEventEnvelope<
+  | typeof DomainEventName.InspectionScheduled
+  | typeof DomainEventName.QuotationSubmitted
+  | typeof DomainEventName.ApprovalRequired
+  | typeof DomainEventName.QuotationDecided,
+  {
+    siteVisitId?: string;
+    quotationId?: string;
+    /** QuotationDecided: what happened to every quote on the job. */
+    decision?: 'ACCEPTED' | 'REJECTED' | 'REQUOTE';
+  }
+>;
 
 export type VacateNoticeEvent = DomainEventEnvelope<
   typeof DomainEventName.VacateNoticeRaised,

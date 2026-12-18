@@ -20,6 +20,7 @@ import { TicketForm } from './ticket-form';
 import { TicketStatusMenu } from './ticket-status-menu';
 import { TicketTimeline } from './ticket-timeline';
 import { useTicket, useTicketMutations } from './queries';
+import { EscalateTicketButton } from '../procurement/procurement-strip';
 
 // The ticket detail (get) embeds these relations.
 type TicketDetail = Ticket & {
@@ -76,6 +77,7 @@ export function TicketDetailPage() {
             actions={
               <>
                 <TicketStatusMenu status={t.status} onChange={onStatus} pending={changeStatus.isPending} />
+                {communityId && <EscalateTicketButton communityId={communityId} ticket={t} />}
                 {hasPermission('ticket:update') && (
                   <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Edit</Button>
                 )}

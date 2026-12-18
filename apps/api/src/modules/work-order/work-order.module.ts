@@ -7,6 +7,7 @@ import {
   WorkOrderController,
   WorkOrderUpdateController,
 } from './work-order.controllers';
+import { ApprovalPolicyService } from './approval-policy.service';
 import { WorkOrderAttachmentService } from './work-order-attachment.service';
 import { WorkOrderStatusService } from './work-order-status.service';
 import { WorkOrderTimelineService } from './work-order-timeline.service';
@@ -34,7 +35,8 @@ import { WorkOrderService } from './work-order.service';
     WorkOrderTimelineService,
     WorkOrderUpdateService,
     WorkOrderAttachmentService,
+    ApprovalPolicyService,
   ],
-  exports: [WorkOrderService, WorkOrderStatusService],
+  exports: [WorkOrderService, WorkOrderStatusService, ApprovalPolicyService, WorkOrderTimelineService],
 })
 export class WorkOrderModule {}

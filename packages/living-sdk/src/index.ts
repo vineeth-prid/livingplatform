@@ -90,3 +90,19 @@ export {
   type EarningsQuery, type PayoutFrequency, type VendorEarning, type VendorFinanceSummary,
   type VendorPayout, type VendorPayoutDetail, type VendorPayoutStatus,
 } from './resources/vendor-finance';
+export {
+  ProcurementResource,
+  type SiteVisit,
+  type SiteVisitStatus,
+  type Quotation,
+  type QuotationStatus,
+  type QuotationLine,
+  type QuotationLineKind,
+  type QuotationLineInput,
+  type QuotationInput,
+  type ProcurementJob,
+  type ApprovalInboxItem,
+  type OpsQueue,
+  type OpsQueueItem,
+  type OpsQueueTab,
+} from './resources/procurement';

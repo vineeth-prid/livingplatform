@@ -194,6 +194,8 @@ export interface WorkOrder extends AuditFields {
   originType: WorkOrderOriginType; originId?: ID | null;
   requestedById?: ID | null; requestedDate?: ISODate | null;
   recommendedById?: ID | null; approvedById?: ID | null; approvedDate?: ISODate | null;
+  /** Standalone property: handed to Living's ops desk (P2-02). */
+  escalatedAt?: ISODate | null;
   rejectionReason?: string | null;
   estimatedLabourCost?: string | null; estimatedMaterialCost?: string | null; estimatedTotalCost?: string | null;
   /** What the work actually cost — confirmed by a manager; mirrored into the expense ledger. */

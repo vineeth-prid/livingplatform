@@ -21,6 +21,8 @@ const MaintenanceScreen = lazy(() => import('./screens/maintenance').then((m) =>
 const MyPackagesScreen = lazy(() => import('./screens/my-packages').then((m) => ({ default: m.MyPackagesScreen })));
 const GateHistoryScreen = lazy(() => import('./screens/gate').then((m) => ({ default: m.GateHistoryScreen })));
 const GateEntryScreen = lazy(() => import('./screens/gate').then((m) => ({ default: m.GateEntryScreen })));
+const ApprovalsScreen = lazy(() => import('./screens/approvals').then((m) => ({ default: m.ApprovalsScreen })));
+const ApprovalScreen = lazy(() => import('./screens/approvals').then((m) => ({ default: m.ApprovalScreen })));
 
 const rootRoute = createRootRoute({ component: Outlet });
 
@@ -52,6 +54,10 @@ const routeTree = rootRoute.addChildren([
     // notification opens — it must be declared after the list route.
     tab('/gate', GateHistoryScreen),
     tab('/gate/$entryId', GateEntryScreen),
+    // Quotation approvals for owners (Standalone P2-12); `/approvals/$workOrderId`
+    // is the deep link an APPROVAL_REQUIRED push opens.
+    tab('/approvals', ApprovalsScreen),
+    tab('/approvals/$workOrderId', ApprovalScreen),
   ]),
 ]);
 

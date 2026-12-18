@@ -268,7 +268,7 @@ export function PhotoPanel({
    * work and an AFTER photo to complete it, so an untagged upload would satisfy
    * neither gate and the staff member would be stuck with no idea why.
    */
-  stage?: 'BEFORE' | 'AFTER';
+  stage?: 'BEFORE' | 'AFTER' | 'INSPECTION';
 }) {
   const qc = useQueryClient();
   const cameraRef = useRef<HTMLInputElement>(null);

@@ -15,6 +15,7 @@ import { type ActionIntent, type JobKind, workerActions } from '../execution';
 import { useJob, useJobStatus } from '../jobs';
 import { useWorker } from '../worker';
 import { RaiseWorkOrderSheet } from '../raise-work-order';
+import { EscalateToLiving } from './site-visits';
 import { living } from '../lib/living';
 import {
   MetaRow, PhotoPanel, TicketNotes, TimelinePanel, WorkOrderProgress,
@@ -159,6 +160,14 @@ export function JobDetailScreen() {
             anything, and it resumes on its own.
           </span>
         </div>
+      )}
+
+      {communityId && (kind === 'work-order' ? data.status === 'PENDING_APPROVAL' : !!pendingWo) && (
+        <EscalateToLiving
+          communityId={communityId}
+          workOrderId={kind === 'work-order' ? id : pendingWo?.id}
+          escalatedAt={((kind === 'work-order' ? data : pendingWo) as { escalatedAt?: string | null } | undefined)?.escalatedAt}
+        />
       )}
 
       {/*

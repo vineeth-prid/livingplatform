@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCost } from '../features/work-orders/wo-verification';
 import { vocabulary } from '@living/utils';
 
-import { applyModuleToggles, applyVocabulary, sections } from './dashboard-layout';
+import { applyModuleToggles, applyVocabulary, platformNav, sections } from './dashboard-layout';
 
 const hrefs = (s: ReturnType<typeof applyModuleToggles>) => s.flatMap((x) => x.items.map((i) => i.href));
 const on = { maintenanceBilling: true, servicePackages: true, services: true };
@@ -63,6 +63,7 @@ describe('vocabulary map (P0-06)', () => {
           "Tickets",
           "Service requests",
           "Work orders",
+          "Approvals",
           "Assets",
           "Maintenance",
           "AMC",
@@ -121,5 +122,20 @@ describe('parseCost', () => {
     expect(parseCost('99.5')).toBe(99.5);
     expect(parseCost('-1')).toBeNaN();
     expect(parseCost('1.234')).toBeNaN();
+  });
+});
+
+describe('procurement navigation (P2-03, P2-11)', () => {
+  it('Approvals shows only with procurement on and quotation:approve', () => {
+    expect(hrefs(applyModuleToggles(sections, on, true))).not.toContain('/approvals');
+    expect(hrefs(applyModuleToggles(sections, { ...on, procurement: true }, true, true, false))).not.toContain('/approvals');
+    expect(hrefs(applyModuleToggles(sections, { ...on, procurement: true }, true, true, true))).toContain('/approvals');
+  });
+
+  it('Living Operations sees only the desk; a platform admin sees everything', () => {
+    const ops = new Set(['procurement:dispatch']);
+    expect(platformNav((p) => ops.has(p)).items.map((i) => i.href)).toEqual(['/admin/operations']);
+    const admin = platformNav(() => true).items.map((i) => i.href);
+    expect(admin).toEqual(expect.arrayContaining(['/admin/dashboard', '/admin/communities', '/admin/operations']));
   });
 });

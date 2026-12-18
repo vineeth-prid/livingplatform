@@ -22,6 +22,7 @@ import { WorkOrderVerification } from './wo-verification';
 import { WorkOrderActualCost } from './wo-actual-cost';
 import { WorkOrderForm } from './wo-form';
 import { useWorkOrder, useWorkOrderMutations } from './queries';
+import { EscalateButton, ProcurementStrip } from '../procurement/procurement-strip';
 
 export function WorkOrderDetailPage() {
   const { workOrderId } = useParams({ strict: false }) as { workOrderId: string };
@@ -87,6 +88,7 @@ export function WorkOrderDetailPage() {
             actions={
               <>
                 <OperationsStatusMenu status={w.status} workflow={woWorkflow} onChange={onStatus} pending={changeStatus.isPending} />
+                {communityId && <EscalateButton communityId={communityId} workOrderId={w.id} status={w.status} escalatedAt={w.escalatedAt} />}
                 {hasPermission('workorder:update') && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Edit</Button>}
                 {hasPermission('workorder:close') && <Button variant="ghost" onClick={onDelete} aria-label="Delete"><Archive className="h-4 w-4" /></Button>}
               </>
@@ -162,6 +164,7 @@ export function WorkOrderDetailPage() {
                 <OperationsAssignment communityId={communityId} assignee={w.assignee} canAssign={hasPermission('workorder:assign')} pending={assign.isPending} onAssign={onAssign} />
               </DetailSection>
               <DetailSection title="Verification"><WorkOrderVerification workOrder={w} /></DetailSection>
+              {communityId && <ProcurementStrip communityId={communityId} workOrderId={w.id} />}
               <DetailSection title="Timeline"><OperationsTimeline events={timeline.data ?? []} /></DetailSection>
             </div>
           </div>

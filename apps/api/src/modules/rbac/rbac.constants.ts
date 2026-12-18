@@ -306,6 +306,14 @@ export type RoleKey = (typeof ROLE_KEYS)[keyof typeof ROLE_KEYS];
 
 const P = PERMISSIONS;
 
+/** Escalate to Living, follow inspections and quotes, and decide them. */
+const PROCUREMENT_DECIDER_PERMISSIONS = [
+  P.PROCUREMENT_ESCALATE,
+  P.SITE_VISIT_READ,
+  P.QUOTATION_READ,
+  P.QUOTATION_APPROVE,
+];
+
 const ASSOCIATION_ADMIN_PERMISSIONS: PermissionKey[] = [
   P.TENANT_READ,
   P.TENANT_UPDATE,
@@ -521,6 +529,9 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     scope: RoleScope.COMMUNITY,
     permissions: [
       P.VACATE_NOTICE_READ,
+      // Standalone property manager (P2): escalate, follow and decide quotes
+      // within the owner's approval limit. Inert in communities (module off).
+      ...PROCUREMENT_DECIDER_PERMISSIONS,
       P.COMMUNITY_READ,
       P.COMMUNITY_UPDATE,
       P.USER_READ,
@@ -727,6 +738,11 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       P.WORKORDER_COMPLETE,
       // Vendors can see the assets they service (read-only).
       P.ASSET_READ,
+      // Inspect and quote on jobs they are invited to (P2-04, P2-05).
+      P.SITE_VISIT_READ,
+      P.SITE_VISIT_UPDATE,
+      P.QUOTATION_READ,
+      P.QUOTATION_SUBMIT,
     ],
   },
   // ── Standalone Property — catalogued in P0 with no grants (P0-08). ──
@@ -738,7 +754,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     // Runs their own buildings: what an association admin holds, plus the
     // vacate notices raised in them (P1-04, P1-08). Tenant scope = only the
     // owner's own portfolio.
-    permissions: [...ASSOCIATION_ADMIN_PERMISSIONS, P.VACATE_NOTICE_READ],
+    permissions: [...ASSOCIATION_ADMIN_PERMISSIONS, P.VACATE_NOTICE_READ, ...PROCUREMENT_DECIDER_PERMISSIONS],
   },
   {
     key: ROLE_KEYS.CARETAKER,
@@ -747,13 +763,26 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     scope: RoleScope.COMMUNITY,
     // Staff work plus triage: assign tickets, recommend (never approve) work
     // orders, escalate to Living. No finance (P1-04).
-    permissions: [...STAFF_PERMISSIONS, P.TICKET_ASSIGN, P.PROCUREMENT_ESCALATE],
+    // Follows inspections; never sees quote prices or accepts one (P2-07).
+    permissions: [...STAFF_PERMISSIONS, P.TICKET_ASSIGN, P.PROCUREMENT_ESCALATE, P.SITE_VISIT_READ],
   },
   {
     key: ROLE_KEYS.LIVING_OPS,
     name: 'Living Operations',
     description: "Living's operations desk: dispatch, inspections and quotations.",
     scope: RoleScope.PLATFORM,
-    permissions: [],
+    // The desk and nothing else: no settings, users or `*` (P2-03).
+    permissions: [
+      P.COMMUNITY_READ,
+      P.UNIT_READ,
+      P.VENDOR_READ,
+      P.WORKORDER_VIEW,
+      P.PROCUREMENT_DISPATCH,
+      P.SITE_VISIT_READ,
+      P.SITE_VISIT_SCHEDULE,
+      P.SITE_VISIT_UPDATE,
+      P.QUOTATION_READ,
+      P.QUOTATION_SUBMIT,
+    ],
   },
 ];

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -32,6 +33,7 @@ import {
   UpdateWorkOrderDto,
   VerifyWorkOrderDto,
 } from './dto/work-order.dto';
+import { ApprovalPolicyService } from './approval-policy.service';
 import { WorkOrderStatusService } from './work-order-status.service';
 import { WorkOrderTimelineService } from './work-order-timeline.service';
 
@@ -54,6 +56,7 @@ export class WorkOrderService {
     private readonly storage: StorageService,
     private readonly events: DomainEventsService,
     private readonly autoAssign: VendorAutoAssignService,
+    private readonly policy: ApprovalPolicyService,
     // Optional so the engine still constructs where the ledger is not wired (tests).
     @Optional() private readonly expenses?: ExpenseService,
   ) {}
@@ -162,6 +165,7 @@ export class WorkOrderService {
   async approve(id: string, dto: ApproveWorkOrderDto, actor: AuthenticatedUser) {
     const workOrder = await this.loadOrThrow(id);
     this.statusFlow.assertTransition(workOrder.status, W.APPROVED);
+    await this.policy.assertMayApprove(workOrder.communityId, workOrder.estimatedTotalCost, actor, workOrder.unitId);
     const updated = await this.prisma.workOrder.update({
       where: { id },
       data: { status: W.APPROVED, approvedById: actor.id, approvedDate: new Date(), updatedById: actor.id },
@@ -181,6 +185,63 @@ export class WorkOrderService {
     // nobody has agreed to yet.
     const assigned = await this.tryAutoAssign(updated, actor);
     return this.present(assigned ?? updated);
+  }
+
+  /**
+   * Approve a pending work order on an accepted quotation and hand it to that
+   * vendor — one transaction with the caller's own writes (P2-06). The engine
+   * knows nothing about quotations: `within` is the procurement side's part of
+   * the same transaction, and the approval limit is the caller's to check.
+   */
+  async approveWithVendor(
+    id: string,
+    input: { vendorId: string; labour: Prisma.Decimal; material: Prisma.Decimal; reference: string; remarks?: string },
+    actor: AuthenticatedUser,
+    within: (tx: Prisma.TransactionClient) => Promise<void>,
+  ) {
+    const workOrder = await this.loadOrThrow(id);
+    this.statusFlow.assertTransition(workOrder.status, W.APPROVED);
+    const now = new Date();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await within(tx);
+      // Conditional on PENDING_APPROVAL: two people accepting at once cannot both win.
+      const { count } = await tx.workOrder.updateMany({
+        where: { id, status: W.PENDING_APPROVAL, deletedAt: null },
+        data: {
+          status: W.ASSIGNED,
+          approvedById: actor.id,
+          approvedDate: now,
+          estimatedLabourCost: input.labour,
+          estimatedMaterialCost: input.material,
+          estimatedTotalCost: input.labour.add(input.material),
+          assignedVendorId: input.vendorId,
+          assignedStaffId: null,
+          assignedById: actor.id,
+          assignedAt: now,
+          updatedById: actor.id,
+        },
+      });
+      if (count === 0) throw new ConflictException('This work order has already been decided');
+      return tx.workOrder.findUniqueOrThrow({ where: { id } });
+    });
+    await this.timeline.record({
+      workOrderId: id,
+      type: WorkOrderEventType.APPROVED,
+      actorId: actor.id,
+      reference: input.reference,
+      metadata: input.remarks ? { remarks: input.remarks } : undefined,
+    });
+    await this.timeline.record({
+      workOrderId: id,
+      type: WorkOrderEventType.ASSIGNED,
+      actorId: actor.id,
+      reference: input.vendorId,
+      metadata: { assigneeType: 'vendor' },
+    });
+    await this.resumeOrigin(workOrder, actor, 'approved');
+    this.publish(DomainEventName.WorkOrderApproved, updated, actor);
+    this.publish(DomainEventName.WorkOrderAssigned, updated, actor, { assigneeType: 'vendor', assigneeId: input.vendorId });
+    return this.present(updated);
   }
 
   /**
