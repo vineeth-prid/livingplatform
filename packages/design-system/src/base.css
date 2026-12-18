@@ -120,6 +120,14 @@
   .living-card {
     --living-glass-alpha: 50%;
   }
+  /* Menus, dialogs, the command palette: frosted but nearly opaque, so the
+     text on them never competes with what is underneath. */
+  .living-glass-solid {
+    --living-glass-alpha: 86% !important;
+    box-shadow:
+      inset 0 1px 0 var(--living-glass-highlight),
+      var(--shadow-floating);
+  }
   :root {
     --living-glass-alpha: 66%;
     --living-glass-sheen: rgb(255 255 255 / 0.55);

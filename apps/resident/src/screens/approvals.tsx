@@ -136,7 +136,7 @@ export function ApprovalScreen() {
             <Section title={open.length ? 'Quotes' : 'No open quotes'}>
               <div className="flex flex-col gap-3">
                 {open.map((x, i) => (
-                  <div key={x.id} className="rounded-card border border-border-subtle bg-card p-4 shadow-sm">
+                  <div key={x.id} className="rounded-card living-card border p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-semibold text-strong">{x.vendor?.name ?? 'Vendor'}</p>

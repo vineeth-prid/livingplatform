@@ -18,7 +18,7 @@ export function PlanRuns({ planId }: { planId: string }) {
       {runs.map((run) => (
         <li key={run.id} className="flex items-start gap-3">
           <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand" />
-          <div className="min-w-0 flex-1 rounded-card border border-border-subtle bg-card px-3.5 py-2.5">
+          <div className="min-w-0 flex-1 rounded-card living-card border px-3.5 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <RunStatusBadge status={run.status} />

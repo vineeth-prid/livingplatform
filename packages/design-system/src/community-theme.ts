@@ -63,7 +63,7 @@ export function themeCss(t: CommunityTheme | null | undefined): string {
   if (!t) return '';
   const light: string[] = [];
   const dark: string[] = [];
-  const page = ok(t.background) ? t.background : '#faf8f4';
+  const page = ok(t.background) ? t.background : '#f8f8f6';
 
   if (ok(t.primary)) {
     light.push(

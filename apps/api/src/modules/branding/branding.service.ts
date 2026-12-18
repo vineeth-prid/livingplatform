@@ -58,7 +58,6 @@ export class BrandingService {
 
   async manifest(communityId: string, app: BrandApp) {
     const b = await this.get(communityId);
-    const primary = typeof b.theme?.primary === 'string' ? b.theme.primary : '#234b39';
     const icon = (name: IconName, purpose: 'any' | 'maskable') => ({
       src: `/brand/${b.communityId}/icon-${name}.png?v=${b.version}`,
       sizes: `${ICON_SIZES[name]}x${ICON_SIZES[name]}`,
@@ -77,8 +76,10 @@ export class BrandingService {
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      background_color: '#ffffff',
-      theme_color: primary,
+      // Both phone apps open in ink dark (Ink & Champagne); the brand colour
+      // still drives the icon and in-app accents.
+      background_color: '#0a0f1e',
+      theme_color: '#0a0f1e',
       icons: b.logoKey
         ? [icon('192', 'any'), icon('512', 'any'), icon('maskable-512', 'maskable')]
         : [

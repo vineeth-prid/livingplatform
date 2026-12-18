@@ -41,7 +41,7 @@ export function SiteVisitsSection() {
       <div className="flex flex-col gap-2">
         {open.map((v) => (
           <Link key={v.id} to={`/visits/${v.id}` as string}
-            className="block rounded-card border border-border-subtle bg-card p-4 shadow-sm focus-visible:outline-none focus-visible:shadow-ring">
+            className="block rounded-card living-card border p-4 focus-visible:outline-none focus-visible:shadow-ring">
             <div className="flex items-start justify-between gap-2">
               <p className="font-semibold text-strong">{v.workOrder?.title ?? 'Inspection'}</p>
               <Badge tone={v.status === 'CONFIRMED' ? 'success' : 'info'} size="sm">{v.status === 'CONFIRMED' ? 'Confirmed' : 'Scheduled'}</Badge>

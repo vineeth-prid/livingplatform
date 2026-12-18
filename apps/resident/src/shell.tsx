@@ -89,11 +89,7 @@ function BottomNav({ pathname }: { pathname: string }) {
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)' }}
     >
       <ul
-        className="pointer-events-auto mx-auto flex max-w-md items-stretch gap-1 rounded-pill border border-[color-mix(in_oklab,var(--border-default)_70%,transparent)] p-1.5 backdrop-blur-xl backdrop-saturate-150"
-        style={{
-          background: 'color-mix(in oklab, var(--surface-raised) 72%, transparent)',
-          boxShadow: 'var(--shadow-floating), inset 0 1px 0 hsl(0 0% 100% / 0.10)',
-        }}
+        className="living-glass pointer-events-auto mx-auto flex max-w-md items-stretch gap-1 rounded-pill border p-1.5"
       >
         {tabs.map((t) => {
           const active = t.match(pathname);
