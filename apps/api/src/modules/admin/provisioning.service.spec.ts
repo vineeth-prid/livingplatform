@@ -78,6 +78,18 @@ describe('ProvisioningService.loginAsCommunity', () => {
     const where = (prisma.user.findFirst as jest.Mock).mock.calls[0][0].where;
     expect(where.status).toBe('ACTIVE');
   });
+
+  it("signs in as a standalone property's owner (no association admin there)", async () => {
+    const svc = make({
+      isPlatform: true,
+      community: { id: 'c1', tenantId: 't1', name: 'X' },
+      admin: { id: 'o1', email: 'owner@x', tenantId: 't1' },
+    });
+    await svc.loginAsCommunity('c1', actor, {});
+    const prisma = (svc as unknown as { prisma: PrismaService }).prisma;
+    const where = (prisma.user.findFirst as jest.Mock).mock.calls[0][0].where;
+    expect(where.roles.some.role.key.in).toEqual(['ASSOCIATION_ADMIN', 'PROPERTY_OWNER']);
+  });
 });
 
 /**

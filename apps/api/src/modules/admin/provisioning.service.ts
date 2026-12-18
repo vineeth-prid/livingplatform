@@ -364,7 +364,7 @@ export class ProvisioningService {
     if (!community) throw new NotFoundException('Community not found');
 
     const admin = await this.findAssociationAdmin(community.tenantId, true);
-    if (!admin) throw new NotFoundException('This community has no association admin');
+    if (!admin) throw new NotFoundException('This community has no admin or owner');
 
     const reset = await this.auth.adminResetPassword(admin.id, actor);
 
@@ -404,7 +404,7 @@ export class ProvisioningService {
 
     const admin = await this.findAssociationAdmin(community.tenantId, true);
     if (!admin) {
-      throw new NotFoundException('This community has no association admin to sign in as');
+      throw new NotFoundException('This community has no admin or owner to sign in as');
     }
 
     // ponytail: audit trail via the app log; promote to a domain/audit event if
@@ -460,7 +460,7 @@ export class ProvisioningService {
     // Not active-only: an operator most needs this when the account is locked
     // or suspended, which is exactly when an active-only lookup would hide it.
     const admin = await this.findAssociationAdmin(community.tenantId, false);
-    if (!admin) throw new NotFoundException('This community has no association admin');
+    if (!admin) throw new NotFoundException('This community has no admin or owner');
 
     return {
       id: admin.id,
@@ -473,14 +473,17 @@ export class ProvisioningService {
     };
   }
 
-  /** The community's Association Admin — oldest first, so it is stable. */
+  /**
+   * The community's admin — oldest first, so it is stable. A standalone
+   * property has no Association Admin: its owner runs it, so the owner counts.
+   */
   private findAssociationAdmin(tenantId: string, activeOnly: boolean) {
     return this.prisma.user.findFirst({
       where: {
         tenantId,
         deletedAt: null,
         ...(activeOnly ? { status: 'ACTIVE' as const } : {}),
-        roles: { some: { role: { key: ROLE_KEYS.ASSOCIATION_ADMIN } } },
+        roles: { some: { role: { key: { in: [ROLE_KEYS.ASSOCIATION_ADMIN, ROLE_KEYS.PROPERTY_OWNER] } } } },
       },
       orderBy: { createdAt: 'asc' },
       select: {
