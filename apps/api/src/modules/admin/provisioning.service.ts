@@ -7,20 +7,23 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
+import { Prisma } from '@prisma/client';
 
 import type { AuthenticatedUser } from '../../common/types/authenticated-user';
 import { slugify } from '../../common/utils/slug';
 import { AuthService } from '../auth/auth.service';
+import { generateTemporaryPassword } from '../auth/temporary-password';
 import { TokensService } from '../auth/tokens.service';
 import { DomainEventName } from '../events/domain-events';
 import { DomainEventsService } from '../events/domain-events.service';
 import { MailService } from '../mail/mail.service';
+import { normalizePhone } from '../people/account-provisioning.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RbacService } from '../rbac/rbac.service';
 import { ROLE_KEYS } from '../rbac/rbac.constants';
 import { StorageService } from '../storage/storage.service';
 import { TenantContextService } from '../tenancy/tenant-context.service';
-import { ProvisionCommunityDto } from './dto/provision-community.dto';
+import { ProvisionCommunityDto, ProvisionPropertyDto } from './dto/provision-community.dto';
 
 interface RequestMeta {
   userAgent?: string;
@@ -137,6 +140,208 @@ export class ProvisioningService {
       community: await this.present(community),
       admin: { ...admin, temporaryPassword },
     };
+  }
+
+  /**
+   * Provision a standalone property and its owner in one transaction (P1-01).
+   *
+   * Portfolio = tenant. A mobile number that already holds PROPERTY_OWNER
+   * tenant-wide adds this building to that tenant, and the existing grant
+   * covers it (P1-03). A number known elsewhere (say, a resident of another
+   * community) gets a new portfolio with community-scoped grants, since a
+   * tenant-wide grant only applies in a user's home tenant. A new number gets
+   * a new user in the new tenant with the owner grant tenant-wide.
+   */
+  async provisionProperty(dto: ProvisionPropertyDto, actor: AuthenticatedUser) {
+    if (!this.tenant.isPlatform) {
+      throw new ForbiddenException('Only a Platform Admin can provision properties');
+    }
+    const username = normalizePhone(dto.ownerPhone);
+    if (username.length !== 10) {
+      throw new ConflictException('A valid 10-digit mobile number is required for the owner');
+    }
+
+    const roles = await this.prisma.role.findMany({
+      where: { tenantId: null, key: { in: [ROLE_KEYS.PROPERTY_OWNER, ROLE_KEYS.RESIDENT] } },
+      select: { id: true, key: true },
+    });
+    const ownerRoleId = roles.find((r) => r.key === ROLE_KEYS.PROPERTY_OWNER)?.id;
+    const residentRoleId = roles.find((r) => r.key === ROLE_KEYS.RESIDENT)?.id;
+    if (!ownerRoleId || !residentRoleId) {
+      throw new ConflictException('Owner roles are missing — run the seed first');
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { username },
+      select: { id: true, tenantId: true, deletedAt: true },
+    });
+    if (existing?.deletedAt) throw new ConflictException('This mobile number belongs to a removed account');
+    const portfolioTenantId = existing?.tenantId
+      ? (
+          await this.prisma.userRole.findFirst({
+            where: { userId: existing.id, roleId: ownerRoleId, communityId: null },
+            select: { id: true },
+          })
+        )
+        ? existing.tenantId
+        : null
+      : null;
+
+    let temporaryPassword: string | null = null;
+    let passwordHash: string | null = null;
+    const email = dto.ownerEmail?.toLowerCase() || `${username}@living.local`;
+    if (!existing) {
+      if (await this.prisma.user.findUnique({ where: { email }, select: { id: true } })) {
+        throw new ConflictException('A user with this email already exists');
+      }
+      temporaryPassword = generateTemporaryPassword();
+      passwordHash = await argon2.hash(temporaryPassword, { type: argon2.argon2id });
+    }
+
+    const unitNumbers = generateUnitNumbers(dto);
+    const code = dto.code.toUpperCase();
+    // Inside an existing portfolio the name may repeat; the code may not.
+    const slug = portfolioTenantId ? `${slugify(dto.name)}-${code.toLowerCase()}` : slugify(dto.name);
+
+    try {
+      const result = await this.prisma.$transaction(async (tx) => {
+        const tenantId =
+          portfolioTenantId ??
+          (
+            await tx.tenant.create({
+              data: {
+                name: `${dto.ownerFirstName} ${dto.ownerLastName}`.trim(),
+                slug: `${slugify(dto.ownerFirstName + ' ' + dto.ownerLastName)}-${randomBytes(3).toString('hex')}`,
+                status: 'ACTIVE',
+                createdById: actor.id,
+                updatedById: actor.id,
+              },
+            })
+          ).id;
+
+        const community = await tx.community.create({
+          data: {
+            tenantId,
+            name: dto.name,
+            code,
+            slug,
+            type: dto.type ?? 'APARTMENT',
+            operatingModel: 'STANDALONE_PROPERTY',
+            status: 'ACTIVE',
+            addressLine1: dto.addressLine1,
+            city: dto.city,
+            state: dto.state,
+            pincode: dto.pincode,
+            timezone: 'Asia/Kolkata',
+            createdById: actor.id,
+            updatedById: actor.id,
+            settings: { create: STANDALONE_PRESET },
+          },
+        });
+
+        const block = await tx.block.create({
+          data: { communityId: community.id, name: 'Main Building', code: 'MAIN', type: 'TOWER', totalFloors: dto.floors, createdById: actor.id },
+        });
+        const unitIds: string[] = [];
+        for (const { level, numbers } of unitNumbers) {
+          const floor = await tx.floor.create({
+            data: { communityId: community.id, blockId: block.id, level, name: level === 0 ? 'Ground' : `Floor ${level}`, sortOrder: level, createdById: actor.id },
+          });
+          for (const unitNumber of numbers) {
+            const unit = await tx.unit.create({
+              data: { communityId: community.id, blockId: block.id, floorId: floor.id, unitNumber, createdById: actor.id },
+              select: { id: true },
+            });
+            unitIds.push(unit.id);
+          }
+        }
+
+        const userId =
+          existing?.id ??
+          (
+            await tx.user.create({
+              data: {
+                tenantId,
+                email,
+                username,
+                passwordHash: passwordHash!,
+                mustChangePassword: true,
+                firstName: dto.ownerFirstName,
+                lastName: dto.ownerLastName,
+                status: 'ACTIVE',
+                emailVerifiedAt: new Date(),
+                createdById: actor.id,
+              },
+              select: { id: true },
+            })
+          ).id;
+
+        // Owner grant: tenant-wide in the owner's own portfolio; scoped to this
+        // property for an account whose home tenant is elsewhere.
+        if (!portfolioTenantId) {
+          await tx.userRole.create({
+            data: { userId, roleId: ownerRoleId, communityId: existing ? community.id : null, assignedById: actor.id },
+          });
+        }
+        // Resident grant: the owner's homes show in the resident app.
+        await tx.userRole.create({
+          data: { userId, roleId: residentRoleId, communityId: community.id, assignedById: actor.id },
+        });
+
+        const resident = await tx.resident.create({
+          data: {
+            communityId: community.id,
+            userId,
+            residentCode: 'R-000001',
+            firstName: dto.ownerFirstName,
+            lastName: dto.ownerLastName,
+            mobile: username,
+            email: dto.ownerEmail?.toLowerCase(),
+            createdById: actor.id,
+            updatedById: actor.id,
+          },
+          select: { id: true },
+        });
+        if (unitIds.length) {
+          await tx.unitOwnership.createMany({
+            data: unitIds.map((unitId) => ({
+              communityId: community.id,
+              unitId,
+              residentId: resident.id,
+              isPrimary: true,
+              startDate: new Date(),
+              createdById: actor.id,
+            })),
+          });
+        }
+        return { community, userId, units: unitIds.length };
+      });
+
+      this.events.publish({
+        name: DomainEventName.CommunityCreated,
+        ...this.events.from(actor, result.community.id),
+        tenantId: result.community.tenantId,
+        entityId: result.community.id,
+        data: { name: result.community.name, code: result.community.code },
+      });
+
+      return {
+        community: await this.present(result.community),
+        units: result.units,
+        owner: {
+          userId: result.userId,
+          username,
+          addedToExistingPortfolio: !!portfolioTenantId,
+          // Only a NEW account has a password to hand over.
+          temporaryPassword,
+        },
+      };
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException('A property with this code already exists in this portfolio');
+      }
+      throw e;
+    }
   }
 
   /**
@@ -293,4 +498,38 @@ export class ProvisioningService {
       coverImageUrl: await this.storage.signedUrl(c.coverImageKey),
     };
   }
+}
+
+/**
+ * Standalone preset (P1-02): what a single owned building does not use is off.
+ * Every switch stays available per property in Settings.
+ */
+const STANDALONE_PRESET = {
+  maintenanceBillingEnabled: false,
+  servicePackagesEnabled: false,
+  servicesEnabled: false,
+  gateManagementEnabled: false,
+  amenitiesEnabled: false,
+  procurementEnabled: false,
+  ownerApprovalLimit: null,
+  billingMode: 'VENDOR_DIRECT',
+} as const;
+
+/** Floors × units per floor → "101, 102, 201…" (ground floor "G01"). */
+export function generateUnitNumbers(dto: {
+  floors?: number;
+  unitsPerFloor?: number;
+  startFloor?: number;
+  unitPrefix?: string;
+}): { level: number; numbers: string[] }[] {
+  if (!dto.floors || !dto.unitsPerFloor) return [];
+  const start = dto.startFloor ?? 1;
+  const prefix = dto.unitPrefix ?? '';
+  return Array.from({ length: dto.floors }, (_, i) => {
+    const level = start + i;
+    const numbers = Array.from({ length: dto.unitsPerFloor! }, (_, n) =>
+      `${prefix}${level === 0 ? 'G' : level}${String(n + 1).padStart(2, '0')}`,
+    );
+    return { level, numbers };
+  });
 }

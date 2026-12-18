@@ -38,6 +38,19 @@ export interface CommunityFeatures {
 
 /** Community Foundation: communities, property hierarchy, units, amenities,
  *  settings, documents and in-community search. */
+export interface VacateNotice {
+  id: string;
+  communityId: string;
+  unitId: string;
+  unitNumber: string;
+  occupant: { residentId: string; name: string; mobile: string };
+  intendedMoveOutDate: string;
+  reason: string | null;
+  status: 'OPEN' | 'WITHDRAWN';
+  withdrawnAt: string | null;
+  createdAt: string;
+}
+
 export class CommunityResource {
   constructor(private readonly http: HttpClient) {}
 
@@ -176,6 +189,20 @@ export class CommunityResource {
    * the single thing every app gates its maintenance/packages UI on — so a
    * disabled module never renders a surface whose API would 404.
    */
+  // ── Vacate notices (standalone properties) ──
+  listVacateNotices(communityId: string, status?: 'OPEN' | 'WITHDRAWN'): Promise<VacateNotice[]> {
+    return this.http.get(`/communities/${communityId}/vacate-notices`, status ? { status } : undefined);
+  }
+  myVacateNotices(communityId: string): Promise<VacateNotice[]> {
+    return this.http.get(`/communities/${communityId}/vacate-notices/mine`);
+  }
+  raiseVacateNotice(communityId: string, input: { intendedMoveOutDate: string; reason?: string }): Promise<VacateNotice> {
+    return this.http.post(`/communities/${communityId}/vacate-notices`, input);
+  }
+  withdrawVacateNotice(communityId: string, id: string): Promise<VacateNotice> {
+    return this.http.post(`/communities/${communityId}/vacate-notices/${id}/withdraw`);
+  }
+
   features(communityId: string): Promise<CommunityFeatures> {
     return this.http.get(`/communities/${communityId}/settings/features`);
   }

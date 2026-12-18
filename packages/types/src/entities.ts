@@ -5,7 +5,7 @@ import type {
   BlockType, BookingStatus, CommunityStatus, CommunityType, CoverageType, OperatingModel,
   DocumentCategory, DocumentStatus,
   Gender, HierarchyStatus, MaintenanceFrequency, MaintenanceRunStatus,
-  OwnershipType, PaymentFrequency, PersonStatus, ResidentRole,
+  OccupancyType, OwnershipType, PaymentFrequency, PersonStatus, ResidentRole,
   ResidentStatus, ServiceRequestStatus, StaffRole, TicketPriority, TicketSource,
   TicketStatus, UnitStatus, VendorCategory, VisitorStatus, VisitorType,
   WorkOrderOriginType, WorkOrderStatus,
@@ -62,6 +62,8 @@ export interface Unit extends AuditFields {
   builtUpArea?: number | null; areaUnit: string; parkingSlots: number;
   status: UnitStatus; ownership: OwnershipType;
   ownerName?: string | null; ownerPhone?: string | null;
+  /** Standalone properties only. */
+  occupancyType?: OccupancyType | null;
 }
 export interface Amenity extends AuditFields {
   id: ID; communityId: ID; name: string; code?: string | null; category?: string | null;

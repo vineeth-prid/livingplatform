@@ -49,9 +49,45 @@ export interface CommunityRevenueRow {
   lastPaymentAt: string | null;
 }
 
+export interface ProvisionPropertyInput {
+  name: string;
+  code: string;
+  /** APARTMENT by default. */
+  type?: string;
+  addressLine1?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  ownerFirstName: string;
+  ownerLastName: string;
+  ownerPhone: string;
+  ownerEmail?: string;
+  floors?: number;
+  unitsPerFloor?: number;
+  startFloor?: 0 | 1;
+  unitPrefix?: string;
+}
+
+export interface ProvisionPropertyResult<C = unknown> {
+  community: C;
+  units: number;
+  owner: {
+    userId: string;
+    username: string;
+    addedToExistingPortfolio: boolean;
+    /** Only a NEW owner account has one; shown once. */
+    temporaryPassword: string | null;
+  };
+}
+
 /** Platform-level reads: RBAC catalog, users, profile, health — and provisioning. */
 export class PlatformResource {
   constructor(private readonly http: HttpClient) {}
+
+  /** Provision a standalone property and its owner (Platform Admin only). */
+  provisionProperty<C = unknown>(input: ProvisionPropertyInput): Promise<ProvisionPropertyResult<C>> {
+    return this.http.post('/admin/properties', input);
+  }
 
   /** Provision a community + its Association Admin in one call (Platform Admin only). */
   provisionCommunity<C = unknown>(input: ProvisionCommunityInput): Promise<ProvisionCommunityResult<C>> {

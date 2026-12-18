@@ -362,6 +362,51 @@ export class AccountProvisioningService {
    * permissions would be a privilege-escalation path, and those roles are
    * assigned explicitly through role management.
    */
+  /**
+   * Standalone properties only (P1-05): the owner appoints a property manager
+   * or caretaker by job title, and the matching login role follows it.
+   * Communities are untouched — there, manager roles stay with explicit role
+   * management (see isSecurityJobRole for why a dropdown must not confer them).
+   * Grants the role the title maps to and removes the other; null = remove both.
+   */
+  async syncPropertyRoles(
+    userId: string | null,
+    communityId: string,
+    jobRole: string | null,
+    actorId: string,
+  ): Promise<void> {
+    if (!userId) return;
+    const community = await this.prisma.community.findUnique({
+      where: { id: communityId },
+      select: { operatingModel: true },
+    });
+    if (community?.operatingModel !== 'STANDALONE_PROPERTY') return;
+
+    const wanted = AccountProvisioningService.propertyRoleFor(jobRole);
+    const roles = await this.prisma.role.findMany({
+      where: { tenantId: null, key: { in: [ROLE_KEYS.CARETAKER, ROLE_KEYS.FACILITY_MANAGER] } },
+      select: { id: true, key: true },
+    });
+    for (const role of roles) {
+      if (role.key === wanted) {
+        await this.prisma.userRole.upsert({
+          where: { userId_roleId_communityId: { userId, roleId: role.id, communityId } },
+          create: { userId, roleId: role.id, communityId, assignedById: actorId },
+          update: {},
+        });
+      } else {
+        await this.prisma.userRole.deleteMany({ where: { userId, roleId: role.id, communityId } });
+      }
+    }
+  }
+
+  static propertyRoleFor(jobRole: string | null | undefined): RoleKey | null {
+    const t = (jobRole ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+    if (t === 'CARETAKER') return ROLE_KEYS.CARETAKER;
+    if (t === 'PROPERTY_MANAGER' || t === 'FACILITY_MANAGER') return ROLE_KEYS.FACILITY_MANAGER;
+    return null;
+  }
+
   static isSecurityJobRole(jobRole: string | null | undefined): boolean {
     return (jobRole ?? '').trim().toUpperCase() === 'SECURITY';
   }

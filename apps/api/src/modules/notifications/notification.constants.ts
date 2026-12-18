@@ -11,6 +11,8 @@ export const NOTIFICATION_JOB = 'send-notification';
  */
 export const NOTIFICATION_TEMPLATES = {
   GENERIC: 'generic',
+  /** Standalone P1 — an occupant's notice to vacate, to owners and platform admins. */
+  VACATE_NOTICE_RAISED: 'vacate-notice-raised',
   EMAIL_VERIFICATION: 'email-verification',
   PASSWORD_RESET: 'password-reset',
   RESIDENT_INVITED: 'resident-invited',

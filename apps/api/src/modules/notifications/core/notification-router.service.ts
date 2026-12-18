@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
-import { NotificationEvent } from '@prisma/client';
+import { NotificationEvent, Prisma } from '@prisma/client';
 
 import type { AppConfig } from '../../../config/configuration';
 import { DomainEventName, type DomainEvent } from '../../events/domain-events';
 import { PrismaService } from '../../prisma/prisma.service';
-import { PERMISSIONS } from '../../rbac/rbac.constants';
+import { PERMISSIONS, ROLE_KEYS } from '../../rbac/rbac.constants';
 import { formatServiceRequestNumber } from '../../service-request/service-request.service';
 import { formatTicketNumber } from '../../ticket/ticket.service';
 import { formatWorkOrderNumber } from '../../work-order/work-order.service';
@@ -50,6 +50,10 @@ interface RoutedMessage {
 }
 
 const EVENT_MAP: Partial<Record<string, EventBinding>> = {
+  [DomainEventName.VacateNoticeRaised]: {
+    event: NotificationEvent.VACATE_NOTICE_RAISED,
+    template: NOTIFICATION_TEMPLATES.VACATE_NOTICE_RAISED,
+  },
   [DomainEventName.PaymentSucceeded]: {
     event: NotificationEvent.PAYMENT_SUCCESS,
     template: NOTIFICATION_TEMPLATES.PAYMENT_SUCCESS,
@@ -583,6 +587,50 @@ export class NotificationRouterService {
         return messages.length > 0 ? messages : null;
       }
 
+      case DomainEventName.VacateNoticeRaised: {
+        const notice = await this.prisma.vacateNotice.findUnique({
+          where: { id: event.entityId },
+          select: {
+            intendedMoveOutDate: true,
+            reason: true,
+            unitId: true,
+            unit: { select: { unitNumber: true } },
+            residentUnit: { select: { resident: { select: { firstName: true, lastName: true } } } },
+          },
+        });
+        if (!notice) return null;
+        const occupant = notice.residentUnit.resident;
+        const variables = {
+          occupant_name: `${occupant.firstName} ${occupant.lastName}`.trim(),
+          unit_number: notice.unit.unitNumber,
+          move_out_date: formatDate(notice.intendedMoveOutDate, tz, 'date'),
+          vacate_reason: notice.reason ?? '',
+          notice_link: `${this.links.portal}/units?tab=vacate-notices`,
+        };
+        // The unit's owner(s) and every platform admin — nobody else (P1-08).
+        const owners = (await this.ownership.ownerResidentIds(notice.unitId)).map((residentId) => ({
+          recipient: { residentId, communityId },
+          variables,
+        }));
+        const admins = await this.prisma.user.findMany({
+          where: {
+            status: 'ACTIVE',
+            deletedAt: null,
+            roles: { some: { role: { key: ROLE_KEYS.PLATFORM_ADMIN } } },
+          },
+          select: { id: true, email: true, firstName: true },
+          take: 25,
+        });
+        const messages: RoutedMessage[] = [
+          ...owners,
+          ...admins.map((a) => ({
+            recipient: { userId: a.id, email: a.email, name: a.firstName },
+            variables: { ...variables, recipient_name: a.firstName },
+          })),
+        ];
+        return messages.length ? messages : null;
+      }
+
       case DomainEventName.WorkOrderAssigned:
       case DomainEventName.WorkCompleted: {
         const workOrder = await this.prisma.workOrder.findUnique({
@@ -710,9 +758,20 @@ export class NotificationRouterService {
    * key, so a custom role holding `visitor:approve` is alerted too.
    */
   private async approversFor(communityId: string, permission: string = PERMISSIONS.VISITOR_APPROVE) {
+    // A standalone property's owner holds their grant tenant-wide, and with no
+    // property manager they are the only approver — so count tenant-wide
+    // grants of the property's own tenant. Communities keep today's audience.
+    const community = await this.prisma.community.findUnique({
+      where: { id: communityId },
+      select: { tenantId: true, operatingModel: true },
+    });
+    const scope: Prisma.UserRoleWhereInput =
+      community?.operatingModel === 'STANDALONE_PROPERTY'
+        ? { OR: [{ communityId }, { communityId: null, user: { tenantId: community.tenantId } }] }
+        : { communityId };
     const grants = await this.prisma.userRole.findMany({
       where: {
-        communityId,
+        ...scope,
         role: {
           permissions: { some: { permission: { key: permission } } },
         },

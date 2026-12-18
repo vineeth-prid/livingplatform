@@ -55,7 +55,7 @@ export function JobDetailScreen() {
   const params = useParams({ strict: false }) as { kind?: string; id?: string };
   const kind = (KINDS.includes(params.kind as JobKind) ? params.kind : 'work-order') as JobKind;
   const id = params.id ?? '';
-  const { session } = useAuth();
+  const { session, hasPermission } = useAuth();
   const perms = session?.permissions;
   const confirm = useConfirm();
   const { communityId } = useWorker();
@@ -177,6 +177,11 @@ export function JobDetailScreen() {
             Needs parts or paid work? Raise it here — with a cost it goes for approval.
           </p>
         </div>
+      )}
+
+      {kind === 'ticket' && communityId && hasPermission('ticket:assign')
+        && !['COMPLETED', 'CLOSED', 'CANCELLED', 'RESOLVED'].includes(data.status) && (
+        <AssignTicket ticketId={id} communityId={communityId} />
       )}
 
       {raising && communityId && (
@@ -352,5 +357,49 @@ function ServiceFeedback({ id }: { id: string }) {
         </div>
       )}
     </Card>
+  );
+}
+
+/**
+ * Caretaker triage inside the property (P1-18): hand a ticket to a staff
+ * member. The API checks ticket:assign and that the person belongs here.
+ */
+function AssignTicket({ ticketId, communityId }: { ticketId: string; communityId: string }) {
+  const [staffId, setStaffId] = useState('');
+  const [saving, setSaving] = useState(false);
+  const staff = useQuery({
+    queryKey: ['staff', communityId, 'assign'],
+    queryFn: () => living.people.listStaff(communityId, { limit: 100, status: 'ACTIVE' }),
+  });
+  async function assign() {
+    if (!staffId) return;
+    setSaving(true);
+    try {
+      await living.ticket.assign(ticketId, { staffId });
+      toast.success('Assigned');
+      setStaffId('');
+    } catch (e) {
+      toast.error(e instanceof LivingApiError ? e.message : 'Could not assign');
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="mt-3 flex gap-2 px-4">
+      <select
+        aria-label="Assign to"
+        value={staffId}
+        onChange={(e) => setStaffId(e.target.value)}
+        className="h-11 min-w-0 flex-1 rounded-md border border-border-subtle bg-raised px-3 text-sm text-strong"
+      >
+        <option value="">Assign to…</option>
+        {(staff.data?.items ?? []).map((p) => (
+          <option key={p.id} value={p.id}>{p.firstName} {p.lastName} · {p.role}</option>
+        ))}
+      </select>
+      <Button variant="secondary" size="lg" loading={saving} disabled={!staffId} onClick={() => void assign()}>
+        Assign
+      </Button>
+    </div>
   );
 }

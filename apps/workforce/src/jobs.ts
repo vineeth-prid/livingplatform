@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useAuth } from '@living/hooks';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ServiceRequest, Ticket, WorkOrder } from '@living/types';
 
@@ -57,6 +58,7 @@ function toJob(kind: JobKind, raw: WorkOrder | ServiceRequest | Ticket): Job {
 export function useMyJobs() {
   const { communityId, staffId, vendorId, userId, isLinked } = useWorker();
   const enabled = !!communityId && isLinked;
+  const triage = useAuth().hasPermission('ticket:assign');
   const params = { limit: 100, sortBy: 'createdAt', sortDir: 'desc' as const };
 
   const [woQ, srQ, tkQ] = useQueries({
@@ -87,10 +89,13 @@ export function useMyJobs() {
         .filter((w) => mine(w) || raisedByMe(w))
         .map((w) => toJob('work-order', w)),
       ...(srQ.data?.items ?? []).filter(mine).map((s) => toJob('service-request', s)),
-      ...(tkQ.data?.items ?? []).filter(mine).map((t) => toJob('ticket', t)),
+      // Whoever triages (a caretaker) also sees the property's unassigned tickets (P1-18).
+      ...(tkQ.data?.items ?? [])
+        .filter((t) => mine(t) || (triage && !t.assignedStaffId && !t.assignedVendorId))
+        .map((t) => toJob('ticket', t)),
     ];
     return jobs.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-  }, [woQ.data, srQ.data, tkQ.data, staffId, vendorId, userId]);
+  }, [woQ.data, srQ.data, tkQ.data, staffId, vendorId, userId, triage]);
 
   const buckets = useMemo(() => {
     const dayStart = startOfToday();

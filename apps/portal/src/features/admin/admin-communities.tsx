@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { qk } from '@living/hooks';
-import { LivingApiError, type ProvisionCommunityResult } from '@living/living-sdk';
+import { LivingApiError } from '@living/living-sdk';
 import type { Community } from '@living/types';
 import {
   Badge, Button, Card, EmptyState, FilterSelect, LoadingState, PageContainer, PageHeader,
@@ -13,7 +13,7 @@ import { living } from '../../lib/living';
 import { beginImpersonation, cancelImpersonation } from './impersonation';
 import { CommunityAdminCredentials } from './community-admin-credentials';
 import { CommunityEditForm } from './community-edit-form';
-import { ProvisionCommunityForm } from './provision-community-form';
+import { ProvisionCommunityForm, type ProvisionedLogin } from './provision-community-form';
 import { StatusBadge } from '../master-data';
 import { Tabs } from '../shared/tabs';
 
@@ -40,7 +40,7 @@ const TABS = [
 export function AdminCommunitiesPage() {
   const qc = useQueryClient();
   const [provisioning, setProvisioning] = useState(false);
-  const [credentials, setCredentials] = useState<ProvisionCommunityResult['admin'] | null>(null);
+  const [credentials, setCredentials] = useState<ProvisionedLogin | null>(null);
   const [loggingInId, setLoggingInId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Community | null>(null);
   const [viewingCreds, setViewingCreds] = useState<Community | null>(null);
@@ -125,11 +125,11 @@ export function AdminCommunitiesPage() {
       <PageContainer>
         <PageHeader
           eyebrow="Platform admin"
-          title="Communities"
-          description="Every community across all customers. Provision a new one and its association admin here."
+          title="Properties & communities"
+          description="Every community and standalone property across all customers. Provision a new one here."
           actions={
             <Button onClick={() => setProvisioning(true)}>
-              <Plus className="h-4 w-4" /> Provision community
+              <Plus className="h-4 w-4" /> Provision
             </Button>
           }
         />
@@ -138,14 +138,18 @@ export function AdminCommunitiesPage() {
           <Card variant="elevated" className="mb-6 flex flex-col gap-3 border-brand/30">
             <div className="flex items-center gap-2 text-strong">
               <KeyRound className="h-4 w-4 text-brand" />
-              <span className="text-sm font-semibold">Association admin created — share these once</span>
+              <span className="text-sm font-semibold">{credentials.title}</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <CredField label="Email" value={credentials.email} onCopy={copy} />
-              <CredField label="Temporary password" value={credentials.temporaryPassword} onCopy={copy} mono />
+              <CredField label={credentials.loginLabel} value={credentials.login} onCopy={copy} />
+              {credentials.temporaryPassword && (
+                <CredField label="Temporary password" value={credentials.temporaryPassword} onCopy={copy} mono />
+              )}
             </div>
             <p className="text-xs text-subtle">
-              The password is shown only now. They sign in and should change it immediately.
+              {credentials.temporaryPassword
+                ? 'The password is shown only now. They sign in and should change it immediately.'
+                : 'They sign in with their existing password; the new property is already in their workspace switcher.'}
             </p>
             <div>
               <Button variant="secondary" size="sm" onClick={() => setCredentials(null)}>Dismiss</Button>
@@ -254,7 +258,7 @@ export function AdminCommunitiesPage() {
         <ProvisionCommunityForm
           open={provisioning}
           onOpenChange={setProvisioning}
-          onProvisioned={(r) => setCredentials(r.admin)}
+          onProvisioned={setCredentials}
         />
         {viewingCreds && (
           <CommunityAdminCredentials

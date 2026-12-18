@@ -11,8 +11,11 @@ import type { TenantContextService } from './tenant-context.service';
  */
 describe('CommunityAccessService (tenant isolation)', () => {
   const makeService = (
-    community: { id: string; tenantId: string } | null,
-    ctx: { tenantId: string | null; isPlatform: boolean; tenantIds?: string[] },
+    community: { id: string; tenantId: string; operatingModel?: string } | null,
+    ctx: {
+      tenantId: string | null; isPlatform: boolean; tenantIds?: string[];
+      user?: { tenantId: string | null; roles: { communityId: string | null }[] };
+    },
   ) => {
     const prisma = {
       community: { findFirst: jest.fn().mockResolvedValue(community) },
@@ -59,7 +62,7 @@ describe('CommunityAccessService (tenant isolation)', () => {
 
   it('scopes list queries to the tenant for non-platform callers', () => {
     const svc = makeService(null, { tenantId: 't1', isPlatform: false });
-    expect(svc.tenantWhere()).toEqual({ tenantId: 't1' });
+    expect(svc.tenantWhere()).toMatchObject({ tenantId: 't1' });
   });
 
   it('does not scope list queries for platform callers', () => {
@@ -95,12 +98,37 @@ describe('CommunityAccessService (tenant isolation)', () => {
       const svc = makeService(null, {
         tenantId: 't1', isPlatform: false, tenantIds: ['t1', 't2'],
       });
-      expect(svc.tenantWhere()).toEqual({ tenantId: { in: ['t1', 't2'] } });
+      expect(svc.tenantWhere()).toMatchObject({ tenantId: { in: ['t1', 't2'] } });
     });
 
     it('a caller with no tenant at all matches nothing, rather than everything', () => {
       const svc = makeService(null, { tenantId: null, isPlatform: false, tenantIds: [] });
       expect(svc.tenantWhere()).toEqual({ tenantId: '__no_tenant__' });
+    });
+  });
+
+  /** A portfolio is one tenant: someone appointed to one property reaches only that one. */
+  describe('standalone properties', () => {
+    const property = { id: 'p2', tenantId: 't1', operatingModel: 'STANDALONE_PROPERTY' };
+    const caretaker = { tenantId: 't1', roles: [{ communityId: 'p1' }] };
+    const owner = { tenantId: 't1', roles: [{ communityId: null }] };
+
+    it('hides a sibling property from a caretaker of another one (404)', async () => {
+      const svc = makeService(property, { tenantId: 't1', isPlatform: false, user: caretaker });
+      await expect(svc.assert('p2')).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('lets the owner (tenant-wide grant) reach every property', async () => {
+      const svc = makeService(property, { tenantId: 't1', isPlatform: false, user: owner });
+      await expect(svc.assert('p2')).resolves.toEqual({ id: 'p2', tenantId: 't1' });
+    });
+
+    it('lists only granted properties, every community as before', () => {
+      const svc = makeService(null, { tenantId: 't1', isPlatform: false, user: caretaker });
+      expect(svc.tenantWhere()).toEqual({
+        tenantId: 't1',
+        OR: [{ operatingModel: { not: 'STANDALONE_PROPERTY' } }, { id: { in: ['p1'] } }],
+      });
     });
   });
 });

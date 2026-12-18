@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { OwnershipType, UnitStatus } from '@prisma/client';
+import { OccupancyType, OwnershipType, UnitStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -61,6 +61,10 @@ export class CreateUnitDto {
   @ApiPropertyOptional({ enum: OwnershipType })
   @IsOptional() @IsEnum(OwnershipType)
   ownership?: OwnershipType;
+
+  @ApiPropertyOptional({ enum: OccupancyType, description: 'Standalone properties (P1-06)' })
+  @IsOptional() @IsEnum(OccupancyType)
+  occupancyType?: OccupancyType;
 
   /** Every unit has an owner: they are recorded (with a login) when the unit is created. */
   @ApiProperty({ description: 'Owner name — required; the owner is billed for maintenance' })

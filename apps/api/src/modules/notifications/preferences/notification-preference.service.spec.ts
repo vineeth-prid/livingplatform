@@ -40,7 +40,7 @@ describe('NotificationPreferenceService — template editor', () => {
     expect(ticket.variables.find((v) => v.name === 'ticket_number')!.required).toBe(true);
     expect(ticket.whatsapp.body).toContain('{{update_description}}');
     expect(ticket.email.subject).toContain('{{ticket_number}}');
-    expect(defaults).toHaveLength(16);
+    expect(defaults).toHaveLength(17);
   });
 
   it('saves wording that uses supported variables', async () => {

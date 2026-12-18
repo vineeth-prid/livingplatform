@@ -10,6 +10,7 @@ export type BlockType =
   | 'TOWER' | 'VILLA_CLUSTER' | 'COMMERCIAL_BLOCK' | 'PLOT' | 'PODIUM' | 'OTHER';
 export type UnitStatus = 'VACANT' | 'OCCUPIED' | 'RESERVED' | 'UNDER_MAINTENANCE';
 export type OwnershipType = 'OWNER_OCCUPIED' | 'TENANTED' | 'VACANT' | 'UNKNOWN';
+export type OccupancyType = 'FAMILY' | 'BACHELORS' | 'COUPLE' | 'INDIVIDUAL' | 'COMPANY_LEASE';
 
 export type DocumentCategory =
   | 'ASSOCIATION' | 'RULES' | 'POLICY' | 'EMERGENCY_CONTACT'

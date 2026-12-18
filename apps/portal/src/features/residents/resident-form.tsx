@@ -6,6 +6,7 @@ import { Button, Input, Sheet, SheetContent, toast } from '@living/ui';
 import type { Resident } from '@living/types';
 
 import { living } from '../../lib/living';
+import { useCommunity } from '../community/community-context';
 import { announceTemporaryPassword } from '../shared/reset-password-button';
 import { SelectField, TextAreaField } from '../shared/form-kit';
 import { opt, GENDER, RESIDENT_STATUS } from '../master-data/options';
@@ -24,11 +25,13 @@ type Values = {
   firstName: string; lastName: string; mobile: string; email: string;
   gender: string; occupation: string; status: string;
   emergencyContactName: string; emergencyContactPhone: string; notes: string;
+  moveInDate: string; moveOutDate: string;
 };
 
 const EMPTY: Values = {
   occupiedBy: '', unitId: '', firstName: '', lastName: '', mobile: '', email: '',
   gender: '', occupation: '', status: '', emergencyContactName: '', emergencyContactPhone: '', notes: '',
+  moveInDate: '', moveOutDate: '',
 };
 
 /** Create / edit a resident. On create, occupancy + unit mapping are captured;
@@ -44,6 +47,8 @@ export function ResidentForm({
 }) {
   const qc = useQueryClient();
   const editing = !!resident;
+  // Standalone properties record move-in (required) and expected move-out (P1-07).
+  const standalone = useCommunity().community?.operatingModel === 'STANDALONE_PROPERTY';
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -107,6 +112,11 @@ export function ResidentForm({
     // unit. Creating one unattached produces an account that silently does
     // nothing, so the unit is required up front rather than "fixed later".
     if (!editing && !values.unitId) e.unitId = 'Choose the unit this resident lives in';
+    const occupant = standalone && !editing && values.occupiedBy !== 'OWNER';
+    if (occupant && !values.moveInDate) e.moveInDate = 'Required';
+    if (occupant && values.moveOutDate && values.moveInDate && values.moveOutDate <= values.moveInDate) {
+      e.moveOutDate = 'Must be after move-in';
+    }
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
@@ -130,6 +140,8 @@ export function ResidentForm({
           emergencyContactName: values.emergencyContactName || undefined,
           emergencyContactPhone: values.emergencyContactPhone || undefined,
           notes: values.notes || undefined,
+          moveInDate: values.moveInDate || undefined,
+          moveOutDate: values.moveOutDate || undefined,
         });
         announceTemporaryPassword(`${values.firstName} ${values.lastName}`.trim(), created);
       }
@@ -166,6 +178,15 @@ export function ResidentForm({
                 <SelectField label="Unit" value={values.unitId}
                   onChange={(v) => { set('unitId', v); applyOwnerFromUnit(values.occupiedBy, v); }}
                   options={unitOptions} placeholder={units.isLoading ? 'Loading units…' : 'No unit'} />
+              </>
+            )}
+            {standalone && !editing && !isOwner && (
+              <>
+                <Input label="Move-in date" type="date" required value={values.moveInDate}
+                  onChange={(e) => set('moveInDate', e.target.value)} error={errors.moveInDate} />
+                <Input label="Expected move-out" type="date" value={values.moveOutDate}
+                  min={values.moveInDate || undefined}
+                  onChange={(e) => set('moveOutDate', e.target.value)} error={errors.moveOutDate} />
               </>
             )}
             <Input label="First name" value={values.firstName} onChange={(e) => set('firstName', e.target.value)} error={errors.firstName} />

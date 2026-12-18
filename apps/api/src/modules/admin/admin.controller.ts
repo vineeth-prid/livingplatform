@@ -6,7 +6,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import type { AuthenticatedUser } from '../../common/types/authenticated-user';
 import { PERMISSIONS } from '../rbac/rbac.constants';
-import { ProvisionCommunityDto } from './dto/provision-community.dto';
+import { ProvisionCommunityDto, ProvisionPropertyDto } from './dto/provision-community.dto';
 import { ResetCommunityAdminPasswordDto } from './dto/reset-community-admin-password.dto';
 import { ProvisioningService } from './provisioning.service';
 
@@ -24,6 +24,13 @@ export class AdminController {
   @ApiOperation({ summary: 'Provision a community and its Association Admin (Platform Admin only)' })
   provisionCommunity(@Body() dto: ProvisionCommunityDto, @CurrentUser() user: AuthenticatedUser) {
     return this.provisioning.provisionCommunity(dto, user);
+  }
+
+  @Post('properties')
+  @RequirePermissions(PERMISSIONS.PROPERTY_CREATE)
+  @ApiOperation({ summary: 'Provision a standalone property and its owner (Platform Admin only)' })
+  provisionProperty(@Body() dto: ProvisionPropertyDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.provisioning.provisionProperty(dto, user);
   }
 
   @Get('communities/:communityId/admin')

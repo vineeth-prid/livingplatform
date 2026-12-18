@@ -30,6 +30,12 @@ const WHATSAPP_BY_DEFAULT = new Set<NotificationEvent>([
   NotificationEvent.PAYMENT_CONFIRMATION,
 ]);
 
+/**
+ * Reaches owners and platform admins on every channel (P1-08): in-app and push
+ * always, email and WhatsApp unless the community's per-event row turns them off.
+ */
+const ALL_CHANNELS_BY_DEFAULT = new Set<NotificationEvent>([NotificationEvent.VACATE_NOTICE_RAISED]);
+
 const GATE_EVENTS = new Set<NotificationEvent>([
   NotificationEvent.GATE_ENTRY_ARRIVED,
   NotificationEvent.GATE_ENTRY_DECIDED,
@@ -155,6 +161,13 @@ export class NotificationPreferenceService {
 
     if (GATE_EVENTS.has(event)) {
       return this.resolveGate(row, settings);
+    }
+
+    if (ALL_CHANNELS_BY_DEFAULT.has(event)) {
+      const all: NotificationChannelName[] = ['inapp', 'push'];
+      if (row?.emailEnabled ?? true) all.push('email');
+      if (row?.whatsappEnabled ?? true) all.push('whatsapp');
+      return { enabled: true, channels: all };
     }
 
     const email = row?.emailEnabled ?? settings?.emailEnabled ?? true;

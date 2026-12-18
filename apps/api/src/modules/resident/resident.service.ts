@@ -75,7 +75,10 @@ export class ResidentService {
     const asOwner = !!dto.unitId && dto.occupiedBy === 'OWNER';
     if (dto.unitId) {
       await this.assertUnitAssignable(communityId, dto.unitId, asOwner ? 'FAMILY_MEMBER' : dto.occupiedBy);
-      if (!asOwner) await this.assertUnitHasOwner(dto.unitId);
+      if (!asOwner) {
+        await this.assertUnitHasOwner(dto.unitId);
+        await this.assertMoveDates(communityId, dto.moveInDate, dto.moveOutDate);
+      }
     }
     if (asOwner) {
       // Already known by this number — typically the owner the unit form just
@@ -137,7 +140,11 @@ export class ResidentService {
     if (asOwner) {
       await this.attachOwner(resident.id, communityId, dto.unitId!, dto.moveInDate, actor);
     } else if (dto.unitId) {
-      await this.assignUnit(resident.id, { unitId: dto.unitId, role: dto.occupiedBy }, actor);
+      await this.assignUnit(
+        resident.id,
+        { unitId: dto.unitId, role: dto.occupiedBy, moveInDate: dto.moveInDate, moveOutDate: dto.moveOutDate },
+        actor,
+      );
     }
 
     this.events.publish({
@@ -463,7 +470,10 @@ export class ResidentService {
       // Only a NEW placement is checked, so re-saving someone already living in
       // a legacy ownerless unit keeps working.
       const current = await this.prisma.residentUnit.findUnique({ where: { residentId }, select: { unitId: true } });
-      if (current?.unitId !== dto.unitId) await this.assertUnitHasOwner(dto.unitId);
+      if (current?.unitId !== dto.unitId) {
+        await this.assertUnitHasOwner(dto.unitId);
+        await this.assertMoveDates(resident.communityId, dto.moveInDate, dto.moveOutDate);
+      }
     }
 
     const data = {
@@ -661,6 +671,24 @@ export class ResidentService {
    * Nobody moves into a unit the association has no owner for: maintenance is
    * billed only to owners, so an ownerless unit is a gap to close first.
    */
+  /**
+   * Standalone properties record when an occupant moves in, and optionally when
+   * they expect to leave (P1-07). Communities keep both optional.
+   */
+  private async assertMoveDates(communityId: string, moveIn?: Date, moveOut?: Date): Promise<void> {
+    if (moveIn && moveOut && moveOut <= moveIn) {
+      throw new BadRequestException('Expected move-out must be after move-in');
+    }
+    if (moveIn) return;
+    const community = await this.prisma.community.findUnique({
+      where: { id: communityId },
+      select: { operatingModel: true },
+    });
+    if (community?.operatingModel === 'STANDALONE_PROPERTY') {
+      throw new BadRequestException('Move-in date is required for an occupant of this property');
+    }
+  }
+
   private async assertUnitHasOwner(unitId: string): Promise<void> {
     const owner = await this.prisma.unitOwnership.findFirst({
       where: { unitId, status: 'ACTIVE', deletedAt: null, resident: { deletedAt: null } },

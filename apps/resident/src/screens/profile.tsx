@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Bell, BellOff, ChevronRight, DoorOpen, LogOut, Moon, Package, Trash2, UserPlus, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useAuth, useCommunityFeatures } from '@living/hooks';
+import { Can, useAuth, useCommunityFeatures } from '@living/hooks';
 import { useTheme } from '@living/design-system';
 import { LivingApiError } from '@living/living-sdk';
 import { initials } from '@living/utils';
 import { Button, Card, Input, Sheet, SheetContent, Skeleton, toast, useConfirm } from '@living/ui';
 import type { Resident } from '@living/types';
 
+import { living } from '../lib/living';
 import { useResidentCommunity } from '../community';
 import { useFamilyMutations, useMyResident } from '../community-ops';
 import { Section, SoftPlaceholder } from '../components';
@@ -84,6 +86,11 @@ export function ProfileScreen() {
                 </Card>
               ))}
             </div>
+          )}
+          {community?.operatingModel === 'STANDALONE_PROPERTY' && communityId && units.length > 0 && (
+            <Can perm="vacate-notice:create">
+              <VacateNoticeCard communityId={communityId} />
+            </Can>
           )}
           <div className="mt-2">
             <FamilyMembers members={family} canAdd={units.length > 0} loading={residentLoading} />
@@ -380,5 +387,81 @@ function ProfileLink({
         <ChevronRight className="h-4 w-4 text-subtle" />
       </Card>
     </Link>
+  );
+}
+
+/**
+ * "Give notice to vacate" (P1-17). Standalone properties only; reaches the
+ * owner and Living. One open notice at a time, withdrawable while open.
+ */
+function VacateNoticeCard({ communityId }: { communityId: string }) {
+  const qc = useQueryClient();
+  const confirm = useConfirm();
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState('');
+  const [reason, setReason] = useState('');
+  const key = ['vacate-notices', 'mine', communityId];
+  const { data } = useQuery({ queryKey: key, queryFn: () => living.community.myVacateNotices(communityId) });
+  const current = data?.find((n) => n.status === 'OPEN');
+  const today = new Date().toISOString().slice(0, 10);
+  const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const fail = (e: unknown) => toast.error(e instanceof LivingApiError ? e.message : 'Could not reach the server — try again');
+
+  const raise = useMutation({
+    mutationFn: () => living.community.raiseVacateNotice(communityId, { intendedMoveOutDate: date, reason: reason.trim() || undefined }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: key });
+      setOpen(false);
+      setDate('');
+      setReason('');
+      toast.success('Notice sent to your owner');
+    },
+    onError: fail,
+  });
+  const withdraw = useMutation({
+    mutationFn: (id: string) => living.community.withdrawVacateNotice(communityId, id),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: key }); toast.success('Notice withdrawn'); },
+    onError: fail,
+  });
+
+  async function submit() {
+    if (!date) return;
+    const ok = await confirm({
+      title: 'Give notice to vacate?',
+      description: `Your owner and Living are told you plan to move out on ${day(date)}.`,
+      confirmLabel: 'Send notice',
+    });
+    if (ok) raise.mutate();
+  }
+
+  return (
+    <Card variant="elevated" className="mt-2 flex items-center justify-between gap-3">
+      {current ? (
+        <>
+          <p className="text-sm text-body">
+            Notice given — moving out on <span className="font-medium text-strong">{day(current.intendedMoveOutDate)}</span>
+          </p>
+          <Button variant="secondary" size="sm" loading={withdraw.isPending} onClick={() => withdraw.mutate(current.id)}>
+            Withdraw
+          </Button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-muted">Planning to move out?</p>
+          <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Give notice to vacate</Button>
+        </>
+      )}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent open={open} side="bottom" title="Notice to vacate" description="Tell your owner when you plan to move out.">
+          <div className="flex flex-col gap-4">
+            <Input label="Move-out date" type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input label="Reason (optional)" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+            <Button block size="lg" disabled={!date} loading={raise.isPending} onClick={() => void submit()}>
+              Send notice
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </Card>
   );
 }

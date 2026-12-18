@@ -8,7 +8,7 @@ import { TenantContextService } from '../tenancy/tenant-context.service';
 export const CATALOG_KINDS = {
   STAFF_ROLE: [
     'FACILITY_MANAGER', 'SUPERVISOR', 'SECURITY', 'HOUSEKEEPING',
-    'ELECTRICIAN', 'PLUMBER', 'TECHNICIAN', 'ADMIN',
+    'ELECTRICIAN', 'PLUMBER', 'TECHNICIAN', 'ADMIN', 'CARETAKER',
   ],
   VENDOR_CATEGORY: [
     'ELECTRICAL', 'PLUMBING', 'CIVIL', 'HOUSEKEEPING', 'SECURITY', 'GARDENING',

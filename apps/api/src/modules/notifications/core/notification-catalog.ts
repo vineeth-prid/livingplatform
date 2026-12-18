@@ -90,6 +90,11 @@ export const VARIABLES = {
   reset_link: { label: 'Reset link', sample: 'https://platform.example.com/auth/reset-password?token=…' },
   expires_in: { label: 'Link expiry', sample: '1 hour' },
 
+  occupant_name: { label: 'Occupant name', sample: 'Ravi Kumar' },
+  move_out_date: { label: 'Intended move-out date', sample: '31 Jan 2027' },
+  vacate_reason: { label: 'Reason for leaving', sample: 'Relocating for work' },
+  notice_link: { label: 'Notice link', sample: 'https://platform.example.com/units/vacate-notices' },
+
   username: { label: 'Username', sample: '9820000001' },
   app_link: { label: 'App link', sample: 'https://resident.example.com' },
 } satisfies Record<string, VariableSpec>;
@@ -398,6 +403,25 @@ View Work Order: {{work_order_link}}
 ${signOff}`,
   },
 
+  [NOTIFICATION_TEMPLATES.VACATE_NOTICE_RAISED]: {
+    variables: ['recipient_name', 'occupant_name', 'unit_number', 'move_out_date', 'vacate_reason', 'notice_link'],
+    required: ['occupant_name', 'unit_number', 'move_out_date'],
+    subject: 'Notice to vacate — {{unit_number}}',
+    text: `*Notice to Vacate – {{unit_number}}*
+
+${greeting}
+
+{{occupant_name}} has given notice to vacate.
+
+Unit: {{unit_number}}
+Moving Out On: {{move_out_date}}
+{{#if vacate_reason}}Reason: {{vacate_reason}}
+{{/if}}{{#if notice_link}}
+View Notice: {{notice_link}}
+{{/if}}
+${signOff}`,
+  },
+
   [NOTIFICATION_TEMPLATES.WORK_ORDER_UPDATED]: {
     variables: ['recipient_name', 'work_order_number', 'work_title', 'status', 'update_description', 'expected_completion', 'work_order_link'],
     required: ['work_order_number', 'work_title', 'status'],
@@ -473,6 +497,7 @@ export const EVENT_TEMPLATE: Record<string, string> = {
   [NotificationEvent.WORK_ORDER_UPDATE]: NOTIFICATION_TEMPLATES.WORK_ORDER_UPDATED,
   [NotificationEvent.PASSWORD_RESET]: NOTIFICATION_TEMPLATES.PASSWORD_RESET,
   [NotificationEvent.WELCOME]: NOTIFICATION_TEMPLATES.WELCOME,
+  [NotificationEvent.VACATE_NOTICE_RAISED]: NOTIFICATION_TEMPLATES.VACATE_NOTICE_RAISED,
 };
 
 /** Variables a template may reference: its own plus the branding set. */

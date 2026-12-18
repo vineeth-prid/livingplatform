@@ -79,6 +79,7 @@ export class StaffService {
       AccountProvisioningService.isSecurityJobRole(staff.role),
       actor.id,
     );
+    await this.accounts.syncPropertyRoles(staff.userId, communityId, staff.role, actor.id);
 
     this.events.publish({
       name: DomainEventName.StaffCreated,
@@ -197,6 +198,7 @@ export class StaffService {
       AccountProvisioningService.isSecurityJobRole(staff.role),
       actor.id,
     );
+    await this.accounts.syncPropertyRoles(staff.userId, staff.communityId, staff.role, actor.id);
 
     return this.present(staff);
   }
@@ -237,6 +239,7 @@ export class StaffService {
       AccountProvisioningService.isSecurityJobRole(staff.role),
       actor.id,
     );
+    await this.accounts.syncPropertyRoles(result.userId, staff.communityId, staff.role, actor.id);
     return {
       userId: result.userId,
       username: staff.phone,
@@ -258,6 +261,7 @@ export class StaffService {
       false,
       actor.id,
     );
+    await this.accounts.syncPropertyRoles(existing.userId, existing.communityId, null, actor.id);
     return { id, deleted: true };
   }
 

@@ -9,7 +9,7 @@ export {
   type StoredTokens,
 } from './token-store';
 export { AuthResource } from './resources/auth';
-export { CommunityResource, type CommunityBranding, type CommunityFeatures } from './resources/community';
+export { CommunityResource, type CommunityBranding, type CommunityFeatures, type VacateNotice } from './resources/community';
 export {
   PeopleResource,
   type OwnedUnit,
@@ -28,6 +28,8 @@ export {
 export {
   PlatformResource,
   type ProvisionCommunityInput,
+  type ProvisionPropertyInput,
+  type ProvisionPropertyResult,
   type ProvisionCommunityResult,
   type CommunityAdminAccount,
   type CommunityRevenueRow,

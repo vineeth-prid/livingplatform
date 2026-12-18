@@ -57,8 +57,11 @@ export class CreateResidentDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) emergencyContactPhone?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(60) emergencyContactRelationship?: string;
 
-  @ApiPropertyOptional({ type: String, format: 'date-time' })
+  @ApiPropertyOptional({ type: String, format: 'date-time', description: 'Required for an occupant of a standalone property' })
   @IsOptional() @Type(() => Date) moveInDate?: Date;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', description: 'Expected move-out (standalone properties)' })
+  @IsOptional() @Type(() => Date) moveOutDate?: Date;
 
   @ApiPropertyOptional({ enum: ResidentStatus })
   @IsOptional() @IsEnum(ResidentStatus) status?: ResidentStatus;

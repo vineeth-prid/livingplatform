@@ -4,6 +4,7 @@ import { qk } from '@living/hooks';
 import type { Floor, Unit } from '@living/types';
 
 import { living } from '../../lib/living';
+import { useCommunity } from '../community/community-context';
 import { FormDrawer, type FieldDef } from '../master-data';
 import { opt, OWNERSHIP, UNIT_STATUS } from '../master-data/options';
 import { announceTemporaryPassword } from '../shared/reset-password-button';
@@ -15,6 +16,14 @@ import { announceTemporaryPassword } from '../shared/reset-password-button';
  * to the old one, it clears rather than silently submitting a floor from
  * another tower.
  */
+const OCCUPANCY = [
+  { value: 'FAMILY', label: 'Family' },
+  { value: 'BACHELORS', label: 'Bachelors' },
+  { value: 'COUPLE', label: 'Couple' },
+  { value: 'INDIVIDUAL', label: 'Individual' },
+  { value: 'COMPANY_LEASE', label: 'Company lease' },
+];
+
 function FloorSelect({
   floors,
   blockId,
@@ -71,6 +80,7 @@ export function UnitForm({
 }) {
   const qc = useQueryClient();
   const editing = !!unit;
+  const standalone = useCommunity().community?.operatingModel === 'STANDALONE_PROPERTY';
 
   // Block / floor options for the placement selects (community hierarchy).
   const { data: blocks } = useQuery({
@@ -84,13 +94,18 @@ export function UnitForm({
     enabled: open,
   });
 
+  const soleBlockId = standalone && blocks?.items.length === 1 ? blocks.items[0]!.id : null;
+
   const fields: FieldDef[] = [
     { name: 'unitNumber', label: 'Unit number', required: true, half: true, placeholder: 'A-1203' },
     { name: 'type', label: 'Type', half: true, placeholder: '2BHK' },
-    {
-      name: 'blockId', label: 'Block', type: 'select', half: true,
-      options: (blocks?.items ?? []).map((b) => ({ value: b.id, label: `${b.name} (${b.code})` })),
-    },
+    // A standalone property with one block places every unit in it (P1-14).
+    ...(soleBlockId
+      ? []
+      : [{
+          name: 'blockId', label: 'Block', type: 'select', half: true,
+          options: (blocks?.items ?? []).map((b) => ({ value: b.id, label: `${b.name} (${b.code})` })),
+        } as FieldDef]),
     {
       // Floors belong to a block, so the list must follow the block chosen
       // above. Showing every floor in the community let an admin place a unit
@@ -99,7 +114,7 @@ export function UnitForm({
       render: (value, setValue, error, values) => (
         <FloorSelect
           floors={floors?.items ?? []}
-          blockId={values?.blockId ?? ''}
+          blockId={soleBlockId ?? values?.blockId ?? ''}
           value={value}
           onChange={setValue}
           error={error}
@@ -117,6 +132,10 @@ export function UnitForm({
     // form meant a unit added individually silently took the UNKNOWN default and
     // could only be corrected by re-importing it.
     { name: 'ownership', label: 'Ownership', type: 'select', options: opt(OWNERSHIP), half: true },
+    // Standalone properties record who lives in the unit (P1-06).
+    ...(standalone
+      ? [{ name: 'occupancyType', label: 'Occupancy', type: 'select', options: OCCUPANCY, half: true } as FieldDef]
+      : []),
     // "Occupied By" removed: owner-vs-tenant is a property of the RESIDENT
     // mapped to the unit, not of the unit itself, and it is captured when a
     // resident is assigned. Two places to state the same fact meant they
@@ -147,11 +166,13 @@ export function UnitForm({
               parkingSlots: String(unit.parkingSlots ?? 0),
               builtUpArea: unit.builtUpArea != null ? String(unit.builtUpArea) : '',
               status: unit.status, ownership: unit.ownership,
+              occupancyType: unit.occupancyType ?? '',
               ownerName: unit.ownerName ?? '', ownerPhone: unit.ownerPhone ?? '',
             }
           : {}
       }
-      onSubmit={async (values) => {
+      onSubmit={async (formValues) => {
+        const values = soleBlockId ? { ...formValues, blockId: soleBlockId } : formValues;
         const result = editing
           ? await living.community.updateUnit(unit.id, values)
           : await living.community.createUnit(communityId, values);

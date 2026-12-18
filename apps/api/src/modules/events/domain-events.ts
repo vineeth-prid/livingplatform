@@ -57,6 +57,8 @@ export const DomainEventName = {
   WorkCompleted: 'work_order.completed',
   WorkVerified: 'work_order.verified',
   WorkClosed: 'work_order.closed',
+  // Standalone P1 — an occupant gave notice to vacate.
+  VacateNoticeRaised: 'vacate_notice.raised',
   // Sprint 7 — Asset Foundation
   AssetCreated: 'asset.created',
   AssetUpdated: 'asset.updated',
@@ -393,4 +395,10 @@ export type DomainEvent =
   | BillingEvent
   | PaymentEvent
   | WhatsAppSessionEvent
-  | GateEntryEvent;
+  | GateEntryEvent
+  | VacateNoticeEvent;
+
+export type VacateNoticeEvent = DomainEventEnvelope<
+  typeof DomainEventName.VacateNoticeRaised,
+  { unitId: string; intendedMoveOutDate: string }
+>;

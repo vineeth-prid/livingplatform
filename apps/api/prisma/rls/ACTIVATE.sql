@@ -27,7 +27,9 @@ DECLARE
     'phases','blocks','floors','units','amenities','community_settings',
     'community_documents','residents','staff','tickets','service_requests','work_orders',
     -- Sprint 13 — Gate Management
-    'gates','gate_entries'
+    'gates','gate_entries',
+    -- Standalone P1
+    'vacate_notices'
   ];
 BEGIN
   FOREACH t IN ARRAY tables LOOP

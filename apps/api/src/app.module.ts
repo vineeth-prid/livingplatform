@@ -60,6 +60,7 @@ import { TicketModule } from './modules/ticket/ticket.module';
 import { UnitModule } from './modules/unit/unit.module';
 import { UsersModule } from './modules/users/users.module';
 import { VendorModule } from './modules/vendor/vendor.module';
+import { VacateNoticeModule } from './modules/vacate-notice/vacate-notice.module';
 import { WorkOrderModule } from './modules/work-order/work-order.module';
 
 @Module({
@@ -142,6 +143,7 @@ import { WorkOrderModule } from './modules/work-order/work-order.module';
 
     // Work Order Engine (Sprint 6)
     WorkOrderModule,
+    VacateNoticeModule,
 
     // Asset Foundation (Sprint 7)
     AssetModule,

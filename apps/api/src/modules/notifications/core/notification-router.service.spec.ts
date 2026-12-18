@@ -42,6 +42,9 @@ function makeRouter(
 ) {
   const prisma = {
     visitor: { findUnique: jest.fn().mockResolvedValue(VISITOR) },
+    community: {
+      findUnique: jest.fn().mockResolvedValue({ tenantId: 't-1', operatingModel: 'RESIDENTIAL_COMMUNITY' }),
+    },
     userRole: {
       findMany: jest.fn().mockResolvedValue(approvers.map((user) => ({ user }))),
     },
