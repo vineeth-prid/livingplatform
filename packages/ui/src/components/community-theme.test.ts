@@ -25,7 +25,7 @@ describe('community theme → CSS tokens', () => {
 
   it('dark mode gets a lightened primary that reads on the dark page', () => {
     const dark = /html\[data-theme="dark"\]\{[^}]*--brand-primary:(#[0-9a-f]{6})/.exec(themeCss(skyline))![1]!;
-    expect(contrast(dark, '#100e0c')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark, '#0a0f1e')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('drops text colours that would be unreadable on the background', () => {

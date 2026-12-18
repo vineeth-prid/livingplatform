@@ -20,9 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-const BRAND = [0x23, 0x4b, 0x39]; // #234b39
-const CREAM = [0xfa, 0xf8, 0xf4]; // #faf8f4
-const ACCENT = [0xc9, 0x78, 0x4a]; // #c9784a
+const BRAND = [0x0a, 0x0f, 0x1e]; // #0a0f1e ink
+const CREAM = [0xf3, 0xf0, 0xe8]; // #f3f0e8
+const ACCENT = [0xe2, 0xc9, 0x94]; // #e2c994 champagne
 
 /** Icons Chrome/Android/iOS actually look for. */
 const TARGETS = [

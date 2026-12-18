@@ -1,4 +1,5 @@
 import { type ComponentType, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@living/utils';
 
 import { Badge } from '../components/badge';
@@ -35,9 +36,13 @@ export function Sidebar({
   renderLink: (item: NavItem, content: ReactNode, active: boolean) => ReactNode;
   className?: string;
 }) {
+  const reduced = useReducedMotion() ?? false;
   return (
     <nav
-      className={cn('flex h-full w-64 flex-col border-r border-border-subtle bg-raised', className)}
+      className={cn(
+        'living-glass flex h-full w-64 flex-col border-r border-border-subtle',
+        className,
+      )}
       aria-label="Primary"
       // A community theme colours the panel through this hook (design-system/community-theme).
       data-sidebar=""
@@ -57,16 +62,24 @@ export function Sidebar({
                 const content = (
                   <span
                     className={cn(
-                      'flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors',
-                      active
-                        ? 'bg-tint text-[var(--text-on-tint)]'
-                        : 'text-body hover:bg-sunken hover:text-strong',
+                      'relative flex items-center gap-3 rounded-pill px-3 py-2 text-sm font-medium transition-colors',
+                      active ? 'text-brand-fg' : 'text-body hover:bg-sunken hover:text-strong',
                     )}
                   >
-                    <item.icon className="h-4 w-4 shrink-0" />
-                    <span className="flex-1">{item.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="sidebar-pill"
+                        aria-hidden
+                        className="absolute inset-0 rounded-pill bg-brand shadow-sm"
+                        transition={
+                          reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }
+                        }
+                      />
+                    )}
+                    <item.icon className="relative h-4 w-4 shrink-0" />
+                    <span className="relative flex-1">{item.label}</span>
                     {item.badge ? (
-                      <Badge tone={active ? 'brand' : 'neutral'} size="sm" data-numeric>
+                      <Badge className="relative" tone={active ? 'brand' : 'neutral'} size="sm" data-numeric>
                         {item.badge}
                       </Badge>
                     ) : null}

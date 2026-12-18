@@ -45,6 +45,7 @@ export function AppShell({
 
   const sidebar = (closeOnNav: boolean) => (
     <Sidebar
+      className={closeOnNav ? undefined : 'rounded-2xl border shadow-floating'}
       sections={sections}
       activeHref={activeHref}
       header={sidebarHeader}
@@ -60,8 +61,13 @@ export function AppShell({
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-page">
-      {isDesktop && <aside className="shrink-0">{sidebar(false)}</aside>}
+    <div className="relative flex h-dvh overflow-hidden bg-page">
+      <div className="living-ambient" aria-hidden />
+      {isDesktop && (
+        <aside className="relative z-[1] shrink-0 p-3 pr-0">
+          {sidebar(false)}
+        </aside>
+      )}
 
       {!isDesktop && (
         <DialogPrimitive.Root open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -87,7 +93,7 @@ export function AppShell({
         </DialogPrimitive.Root>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
         <Header
           breadcrumbs={breadcrumbs}
           onMenuClick={() => setMobileOpen(true)}

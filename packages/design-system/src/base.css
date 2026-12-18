@@ -48,3 +48,113 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* ── Ink & Champagne signatures ──
+   .living-trace   a thin champagne light that travels round a card's edge.
+                   Put it on a wrapper with 1.5px padding and rounded corners;
+                   the card inside covers all but the edge.
+   .living-ambient two soft glows drifting behind a screen (transform only,
+                   so it stays cheap on phones).
+   .living-ink     the deep ink-to-sapphire card used for money and hero
+                   moments, the same in light and dark. */
+@property --living-trace-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@layer components {
+  .living-trace {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .living-trace::before {
+    content: "";
+    position: absolute;
+    inset: -60%;
+    z-index: -1;
+    background: conic-gradient(
+      from var(--living-trace-angle),
+      transparent 0deg 250deg,
+      var(--champagne-300) 320deg,
+      #fff8e6 340deg,
+      transparent 360deg
+    );
+    animation: living-trace 5s linear infinite;
+  }
+  .living-ink {
+    position: relative;
+    overflow: hidden;
+    color: #f3f0e8;
+    background: linear-gradient(140deg, var(--navy-950) 0%, #16224a 60%, #22325c 100%);
+  }
+  .living-ink::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    bottom: -140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--champagne-300) 30%, transparent), transparent 65%);
+    pointer-events: none;
+  }
+  /* Frosted panel: lets the ambient glows show through. */
+  .living-glass {
+    background-color: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+  .living-ambient {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .living-ambient::before,
+  .living-ambient::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    animation: living-drift 16s ease-in-out infinite alternate;
+  }
+  .living-ambient::before {
+    width: 420px;
+    height: 420px;
+    right: -170px;
+    top: -170px;
+    background: radial-gradient(circle, color-mix(in oklab, var(--navy-400) 38%, transparent), transparent 66%);
+  }
+  .living-ambient::after {
+    width: 360px;
+    height: 360px;
+    left: -180px;
+    top: 45%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--champagne-300) 26%, transparent), transparent 66%);
+    animation-delay: -7s;
+  }
+  [data-theme="dark"] .living-ambient::before {
+    background: radial-gradient(circle, color-mix(in oklab, var(--navy-500) 50%, transparent), transparent 66%);
+  }
+  [data-theme="dark"] .living-ambient::after {
+    background: radial-gradient(circle, color-mix(in oklab, var(--champagne-300) 16%, transparent), transparent 66%);
+  }
+}
+@keyframes living-trace {
+  to {
+    --living-trace-angle: 360deg;
+  }
+}
+@keyframes living-drift {
+  to {
+    transform: translate(-40px, 26px) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living-trace::before,
+  .living-ambient::before,
+  .living-ambient::after {
+    animation: none;
+  }
+}

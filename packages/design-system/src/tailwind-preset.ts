@@ -13,6 +13,9 @@ export const livingPreset = {
     extend: {
       colors: {
         // Raw scales
+        navy: shades('navy', 11),
+        slate: shades('slate', 11),
+        champagne: shades('champagne', 10),
         pine: shades('pine', 11),
         stone: shades('stone', 11),
         clay: shades('clay', 10),
