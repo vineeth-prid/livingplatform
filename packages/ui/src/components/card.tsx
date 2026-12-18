@@ -5,10 +5,10 @@ import { cn } from '@living/utils';
 const cardVariants = cva('rounded-card', {
   variants: {
     variant: {
-      elevated: 'bg-card border border-border-subtle shadow-sm',
-      outline: 'bg-card border border-border',
+      elevated: 'living-card border',
+      outline: 'living-card border',
       quiet: 'bg-sunken',
-      glass: 'bg-[var(--surface-glass)] backdrop-blur-[18px] border border-border-subtle',
+      glass: 'living-glass border',
     },
     padded: { true: 'p-6', false: '' },
   },

@@ -35,7 +35,7 @@ export function ApprovalsCard() {
   if (!enabled || mine.length === 0) return null;
   return (
     <Link to={'/approvals' as string} className="mb-6 block rounded-card focus-visible:outline-none focus-visible:shadow-ring">
-      <div className="flex items-center gap-3 rounded-card bg-tint p-4">
+      <div className="flex items-center gap-3 living-card rounded-card border p-4">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-raised text-brand">
           <Inbox className="h-5 w-5" />
         </span>

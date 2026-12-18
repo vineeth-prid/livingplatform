@@ -106,7 +106,7 @@ export function HeroBanner() {
   const Icon = slide.kind === 'announcement' ? Megaphone : Sparkles;
 
   const body = (
-    <div className="relative overflow-hidden rounded-card bg-tint px-4 py-4">
+    <div className="relative overflow-hidden living-card rounded-card border px-4 py-4">
       <AnimatePresence mode="wait">
         <motion.div
           key={slide.id}

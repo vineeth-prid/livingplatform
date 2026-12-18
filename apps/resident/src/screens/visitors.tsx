@@ -114,7 +114,7 @@ export function VisitorsScreen() {
           />
         ) : (
           rows.map((v) => (
-            <div key={v.id} className="rounded-card bg-card p-4 shadow-sm">
+            <div key={v.id} className="living-card rounded-card border p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-strong">{v.personName}</p>
