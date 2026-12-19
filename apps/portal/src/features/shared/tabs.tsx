@@ -16,7 +16,9 @@ export function Tabs({ tabs, active, onChange, layoutId = 'tab-underline' }: {
 }) {
   const reduced = useReducedMotion();
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-border-subtle">
+    // overflow-y-hidden: overflow-x alone makes y "auto", and the underline
+    // sitting on the border then showed a stray vertical scrollbar.
+    <div role="tablist" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border-subtle">
       {tabs.map((t) => {
         const selected = t.key === active;
         return (
@@ -27,8 +29,8 @@ export function Tabs({ tabs, active, onChange, layoutId = 'tab-underline' }: {
             {t.label}
             {t.count != null && t.count > 0 && <span className="ml-0.5 rounded-full bg-sunken px-1.5 text-2xs text-muted">{t.count}</span>}
             {selected && (
-              <motion.span layoutId={layoutId} className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand"
-                transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }} />
+              <motion.span layoutId={layoutId} className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-brand"
+                transition={reduced ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }} />
             )}
           </button>
         );

@@ -4,20 +4,27 @@ import { qk } from '@living/hooks';
 import { LivingApiError } from '@living/living-sdk';
 import type { Community } from '@living/types';
 import {
-  Badge, Button, Card, EmptyState, FilterSelect, LoadingState, PageContainer, PageHeader,
+  Button, Card, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
+  DropdownMenuTrigger, EmptyState, FilterSelect, LoadingState, PageContainer, PageHeader,
   PageTransition, Pagination, SearchInput, toast, useConfirm,
 } from '@living/ui';
-import { Building2, Copy, KeyRound, LogIn, Pencil, Plus, Power, Trash2 } from 'lucide-react';
+import {
+  Building2, Copy, KeyRound, LogIn, MoreHorizontal, Pencil, Plus, Power, SearchX, Trash2,
+} from 'lucide-react';
 
 import { living } from '../../lib/living';
 import { beginImpersonation, cancelImpersonation } from './impersonation';
 import { CommunityAdminCredentials } from './community-admin-credentials';
 import { CommunityEditForm } from './community-edit-form';
 import { ProvisionCommunityForm, type ProvisionedLogin } from './provision-community-form';
-import { StatusBadge } from '../master-data';
 import { Tabs } from '../shared/tabs';
 
 const typeLabel = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+
+/** One column grid for the header and every row, so the register lines up. */
+const ROW =
+  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 ' +
+  'md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]';
 
 /** Operating model filter (P0-07). A payload without the field is a community. */
 const MODEL_OPTIONS = [
@@ -170,7 +177,7 @@ export function AdminCommunitiesPage() {
             <SearchInput
               value={search}
               onValueChange={setSearch}
-              placeholder="Search name, code or city…"
+              placeholder="Search"
               className="w-full sm:w-64"
             />
           </div>
@@ -178,6 +185,17 @@ export function AdminCommunitiesPage() {
 
         {isLoading ? (
           <LoadingState />
+        ) : communities.length === 0 && all.length > 0 ? (
+          <EmptyState
+            icon={SearchX}
+            title="No matches"
+            description="Nothing fits these filters."
+            action={
+              <Button variant="secondary" onClick={() => { setTab('all'); setModel(''); setSearch(''); }}>
+                Clear filters
+              </Button>
+            }
+          />
         ) : communities.length === 0 ? (
           <EmptyState
             icon={Building2}
@@ -187,62 +205,66 @@ export function AdminCommunitiesPage() {
           />
         ) : (
           <Card variant="elevated" padded={false} className="overflow-hidden">
+            <div className={`${ROW} hidden border-b border-border-subtle py-2 text-xs text-subtle md:grid`} aria-hidden>
+              <span className="pl-5">Name</span>
+              <span>Location</span>
+              <span>Type</span>
+              <span />
+            </div>
             <ul className="flex flex-col divide-y divide-border-subtle">
-              {pageRows.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
-                  <button type="button" onClick={() => setEditing(c)}
-                    className="flex items-center gap-3 text-left transition-colors hover:text-brand">
-                    <Building2 className="h-4 w-4 text-muted" />
-                    <span className="text-sm font-medium text-strong">{c.name}</span>
-                    <span className="font-mono text-xs text-subtle">{c.code}</span>
-                  </button>
-                  <span className="flex items-center gap-2">
-                    <span className="hidden text-xs text-subtle sm:inline">
-                      {[c.city, c.state].filter(Boolean).join(', ')}
+              {pageRows.map((c) => {
+                const active = c.status === 'ACTIVE';
+                const busy = (toggleStatus.isPending && toggleStatus.variables?.id === c.id)
+                  || (remove.isPending && remove.variables?.id === c.id);
+                return (
+                  <li key={c.id} className={ROW}>
+                    <button type="button" onClick={() => setEditing(c)}
+                      className="flex min-w-0 items-center gap-3 text-left transition-colors hover:text-brand">
+                      {/* Signature: the register's status dot */}
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-success-solid' : 'bg-border-strong'}`}
+                        title={active ? 'Active' : 'Inactive'}
+                      />
+                      <span className="sr-only">{active ? 'Active' : 'Inactive'}</span>
+                      <span className={`truncate text-sm font-medium ${active ? 'text-strong' : 'text-subtle'}`}>{c.name}</span>
+                      <span className="shrink-0 font-mono text-xs text-subtle">{c.code}</span>
+                    </button>
+                    <span className="hidden truncate text-sm text-subtle md:block">
+                      {[c.city, c.state].filter(Boolean).join(', ') || '—'}
                     </span>
-                    {modelOf(c) === 'STANDALONE_PROPERTY' && <Badge tone="info" size="sm">Property</Badge>}
-                    <Badge tone="neutral" size="sm">{typeLabel(c.type)}</Badge>
-                    <StatusBadge status={c.status} />
-                    <Button variant="ghost" size="sm" onClick={() => setEditing(c)} aria-label={`Edit ${c.name}`}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost" size="sm"
-                      onClick={() => setViewingCreds(c)}
-                      aria-label={`Admin login for ${c.name}`}
-                      title="Association admin login — view the account, reset its password"
-                    >
-                      <KeyRound className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost" size="sm"
-                      loading={toggleStatus.isPending && toggleStatus.variables?.id === c.id}
-                      onClick={() => toggleStatus.mutate(c)}
-                      aria-label={c.status === 'ACTIVE' ? `Deactivate ${c.name}` : `Activate ${c.name}`}
-                    >
-                      <Power className={`h-4 w-4 ${c.status === 'ACTIVE' ? 'text-success-fg' : 'text-muted'}`} />
-                      {c.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={loggingInId === c.id}
-                      onClick={() => loginAs(c.id, c.name)}
-                    >
-                      <LogIn className="h-4 w-4" /> Log in as admin
-                    </Button>
-                    <Button
-                      variant="ghost" size="sm"
-                      loading={remove.isPending && remove.variables?.id === c.id}
-                      onClick={() => void onDelete(c)}
-                      aria-label={`Delete ${c.name}`}
-                      title="Delete community"
-                    >
-                      <Trash2 className="h-4 w-4 text-danger-fg" />
-                    </Button>
-                  </span>
-                </li>
-              ))}
+                    <span className="hidden truncate text-sm text-subtle md:block">
+                      {modelOf(c) === 'STANDALONE_PROPERTY' ? 'Property' : 'Community'} · {typeLabel(c.type)}
+                    </span>
+                    <span className="flex items-center justify-end gap-1">
+                      <Button variant="ghost" size="sm" loading={loggingInId === c.id} onClick={() => loginAs(c.id, c.name)}>
+                        <LogIn className="h-4 w-4" /> Log in as admin
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" loading={busy} aria-label={`More actions for ${c.name}`}>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-52">
+                          <DropdownMenuItem onSelect={() => setEditing(c)}>
+                            <Pencil className="h-4 w-4" /> Edit details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setViewingCreds(c)}>
+                            <KeyRound className="h-4 w-4" /> Admin login
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => toggleStatus.mutate(c)}>
+                            <Power className="h-4 w-4" /> {active ? 'Deactivate' : 'Activate'}
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onSelect={() => void onDelete(c)} className="text-danger-fg focus:text-danger-fg">
+                            <Trash2 className="h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
             {communities.length > PER_PAGE && (
               <div className="border-t border-border-subtle px-5 pb-3">
@@ -290,7 +312,7 @@ function CredField({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-2xs font-semibold uppercase tracking-wider text-subtle">{label}</span>
+      <span className="text-xs text-subtle">{label}</span>
       <div className="flex items-center gap-2">
         <code className={`flex-1 truncate rounded-control bg-sunken px-2.5 py-1.5 text-sm text-strong ${mono ? 'font-mono' : ''}`}>
           {value}
