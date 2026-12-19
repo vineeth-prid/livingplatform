@@ -143,6 +143,18 @@
   [data-theme="dark"] .living-card {
     --living-glass-alpha: 46%;
   }
+  /* Glow colours, named so a community theme can recolour the whole field
+     (design-system/community-theme) instead of leaving navy and champagne. */
+  :root {
+    --ambient-sky: var(--navy-300);
+    --ambient-warm: var(--champagne-300);
+    --ambient-deep: var(--navy-400);
+  }
+  [data-theme="dark"] {
+    --ambient-sky: var(--navy-500);
+    --ambient-warm: var(--champagne-400);
+    --ambient-deep: #3459c4;
+  }
 
   /* The colour field behind every screen: three large soft glows (sky,
      champagne, sapphire) that drift slowly. Transform-only animation. */
@@ -153,8 +165,8 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(60% 50% at 85% 8%, color-mix(in oklab, var(--navy-300) 85%, transparent), transparent 70%),
-      radial-gradient(45% 40% at 40% 100%, color-mix(in oklab, var(--navy-300) 70%, transparent), transparent 70%);
+      radial-gradient(60% 50% at 85% 8%, color-mix(in oklab, var(--ambient-sky) 85%, transparent), transparent 70%),
+      radial-gradient(45% 40% at 40% 100%, color-mix(in oklab, var(--ambient-sky) 70%, transparent), transparent 70%);
   }
   .living-ambient::before,
   .living-ambient::after {
@@ -169,26 +181,26 @@
     aspect-ratio: 1;
     right: -12%;
     top: 30%;
-    background: radial-gradient(circle, color-mix(in oklab, var(--champagne-300) 95%, transparent), transparent 65%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--ambient-warm) 95%, transparent), transparent 65%);
   }
   .living-ambient::after {
     width: min(80vw, 820px);
     aspect-ratio: 1;
     left: -18%;
     top: -22%;
-    background: radial-gradient(circle, color-mix(in oklab, var(--navy-400) 70%, transparent), transparent 65%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--ambient-deep) 70%, transparent), transparent 65%);
     animation-delay: -9s;
   }
   [data-theme="dark"] .living-ambient {
     background:
-      radial-gradient(60% 50% at 85% 8%, color-mix(in oklab, var(--navy-500) 70%, transparent), transparent 70%),
-      radial-gradient(45% 40% at 40% 100%, color-mix(in oklab, var(--navy-600) 80%, transparent), transparent 70%);
+      radial-gradient(60% 50% at 85% 8%, color-mix(in oklab, var(--ambient-sky) 70%, transparent), transparent 70%),
+      radial-gradient(45% 40% at 40% 100%, color-mix(in oklab, var(--ambient-sky) 80%, transparent), transparent 70%);
   }
   [data-theme="dark"] .living-ambient::before {
-    background: radial-gradient(circle, color-mix(in oklab, var(--champagne-400) 34%, transparent), transparent 65%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--ambient-warm) 34%, transparent), transparent 65%);
   }
   [data-theme="dark"] .living-ambient::after {
-    background: radial-gradient(circle, color-mix(in oklab, #3459c4 60%, transparent), transparent 65%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--ambient-deep) 60%, transparent), transparent 65%);
   }
 }
 @keyframes living-trace {

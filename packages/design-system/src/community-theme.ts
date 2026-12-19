@@ -86,6 +86,20 @@ export function themeCss(t: CommunityTheme | null | undefined): string {
     light.push(`--brand-accent:${t.accent}`, `--brand-accent-hover:${mix(t.accent, '#000000', 0.12)}`, `--brand-on-accent:${readableOn(t.accent)}`);
   }
   if (ok(t.secondary)) light.push(`--brand-secondary:${mix(t.secondary, '#ffffff', 0.8)}`);
+  // The glow field behind every screen (base.css .living-ambient). Softened
+  // toward the page so a saturated brand colour tints it rather than shouts.
+  if (ok(t.secondary)) {
+    light.push(`--ambient-sky:${mix(t.secondary, '#ffffff', 0.4)}`);
+    dark.push(`--ambient-sky:${mix(t.secondary, DARK_PAGE, 0.45)}`);
+  }
+  if (ok(t.accent)) {
+    light.push(`--ambient-warm:${mix(t.accent, '#ffffff', 0.55)}`);
+    dark.push(`--ambient-warm:${t.accent}`);
+  }
+  if (ok(t.primary)) {
+    light.push(`--ambient-deep:${mix(t.primary, '#ffffff', 0.45)}`);
+    dark.push(`--ambient-deep:${mix(t.primary, '#ffffff', 0.25)}`);
+  }
   if (ok(t.background)) light.push(`--surface-page:${t.background}`);
   if (ok(t.surface)) light.push(`--surface-raised:${t.surface}`, `--surface-card:${t.surface}`);
   // Text only where it stays readable on the page it sits on.

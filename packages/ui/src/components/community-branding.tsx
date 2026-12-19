@@ -47,7 +47,7 @@ export function useCommunityBranding(
     document.querySelector('link[rel="manifest"]')?.setAttribute('crossorigin', 'use-credentials');
     setLink(
       'apple-touch-icon',
-      data.logoUrl ? `/brand/${data.communityId}/icon-180.png?v=${v}` : '/apple-touch-icon.png',
+      data.logoUrl ? `/brand/${data.communityId}/icon-180.png?v=${v}` : '/apple-touch-icon.png?v=3',
     );
   }, [data, app]);
 

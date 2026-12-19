@@ -44,6 +44,16 @@ describe('community theme → CSS tokens', () => {
     expect(contrast(muted, '#002A44')).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('recolours the background glow field in both modes', () => {
+    const css = themeCss(skyline);
+    for (const mode of [/html:not\(\[data-theme="dark"\]\)\{([^}]*)\}/, /html\[data-theme="dark"\]\{([^}]*)\}/]) {
+      const block = mode.exec(css)![1]!;
+      expect(block).toMatch(/--ambient-sky:#/);
+      expect(block).toMatch(/--ambient-warm:#/);
+      expect(block).toMatch(/--ambient-deep:#/);
+    }
+  });
+
   it('never touches status colours', () => {
     expect(themeCss(skyline)).not.toMatch(/--(success|warning|danger|info)/);
   });
