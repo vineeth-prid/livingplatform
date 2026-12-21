@@ -15,7 +15,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <ErrorBoundary>
       {/* Residents open in Light by default — a consumer app should feel bright
           on first launch. Their own choice still wins once they make one. */}
-      <ThemeProvider defaultMode="dark">
+      <ThemeProvider defaultMode="system">
         <LivingProvider client={living}>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>

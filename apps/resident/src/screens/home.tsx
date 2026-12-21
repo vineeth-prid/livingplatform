@@ -175,7 +175,7 @@ function MaintenanceDueCard() {
       to={'/maintenance' as string}
       className="mb-6 block rounded-card focus-visible:outline-none focus-visible:shadow-ring"
     >
-      {/* The money moment: an ink card with a champagne light tracing its edge. */}
+      {/* The money moment: a Montara-blue card with a lime light tracing its edge. */}
       <div className="living-trace rounded-[calc(var(--radius-xl)+1.5px)] p-[1.5px]">
         <div className="living-ink rounded-xl p-5">
           <div className="relative z-[1] flex items-end justify-between gap-3">

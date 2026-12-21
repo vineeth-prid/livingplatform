@@ -43,7 +43,7 @@ export function dueLabel(due: string): { text: string; overdue: boolean } {
   if (days === 0) return { text: 'Due today', overdue: false };
   if (days === 1) return { text: 'Due tomorrow', overdue: false };
   return {
-    text: `Due ${new Date(due).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`,
+    text: `Due ${new Date(due).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`,
     overdue: false,
   };
 }

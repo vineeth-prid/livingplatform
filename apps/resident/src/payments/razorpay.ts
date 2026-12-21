@@ -90,7 +90,7 @@ export async function openCheckout(
       name: meta.communityName ?? 'Living',
       description: session.description,
       prefill: session.prefill,
-      theme: { color: meta.themeColor ?? '#1b2747' },
+      theme: { color: meta.themeColor ?? '#093e78' },
       handler: (response: RazorpayHandlerResponse) => finish({ status: 'paid', handshake: response }),
       modal: {
         ondismiss: () => finish({ status: 'dismissed' }),
