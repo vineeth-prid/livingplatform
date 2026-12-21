@@ -180,7 +180,7 @@ function Cloud({ className, color }: { className: string; color: string }) {
 // Ink panel with a sapphire and a champagne glow (a community's own brand
 // colour replaces it through --brand-panel).
 const PANEL =
-  'var(--brand-panel, radial-gradient(110% 70% at 90% 5%, #3a5596 0%, transparent 55%), radial-gradient(80% 55% at 5% 100%, rgb(226 201 148 / 0.30) 0%, transparent 60%), linear-gradient(160deg, #0a0f1e 0%, #1b2747 100%))';
+  'var(--brand-panel, radial-gradient(110% 70% at 90% 5%, #1f63ae 0%, transparent 55%), radial-gradient(80% 55% at 5% 100%, rgb(197 243 48 / 0.22) 0%, transparent 60%), linear-gradient(160deg, #0b0b0c 0%, #0e2a4d 100%))';
 const ON_PANEL = 'var(--brand-on-panel, var(--stone-50))';
 
 // [x, width, height] of the skyline blocks, and the windows that light up on them.

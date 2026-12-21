@@ -5,48 +5,50 @@
    ============================================================ */
 
 :root {
-  /* ── Ink & Champagne (Dec 2026) ──
-     Navy is the primary family, Champagne the warm accent, Slate the cool
-     pearl-to-ink neutral. Pine / Stone / Clay stay as aliases so older
-     names (bg-pine-600, --stone-50…) follow the new palette. */
+  /* ── Montara (Dec 2026, replaces Ink & Champagne) ──
+     Midnight black #0B0B0C, Blue #093E78, Lime green #C5F330.
+     The scale names stay so no component changes: "navy" is now the Montara
+     blue family (ink black at 950), "champagne" is the lime accent, "slate"
+     a cool neutral from mist to midnight. Pine / Stone / Clay stay as
+     aliases so older names (bg-pine-600, --stone-50…) follow the palette. */
 
-  /* ── Navy (primary) — ink at 950 ── */
-  --navy-50: #eef1f8;
-  --navy-100: #dce3f2;
-  --navy-200: #bac6e4;
-  --navy-300: #9db4ea;
-  --navy-400: #6884c4;
-  --navy-500: #3a5596;
-  --navy-600: #27407a;
-  --navy-700: #1b2747;
-  --navy-800: #131c36;
-  --navy-900: #0e1528;
-  --navy-950: #0a0f1e;
+  /* ── Blue (primary, "navy") — Montara blue at 700, midnight black at 950 ── */
+  --navy-50: #eaf1fa;
+  --navy-100: #d3e2f4;
+  --navy-200: #a9c6ea;
+  --navy-300: #7fa9dd;
+  --navy-400: #4a84c9;
+  --navy-500: #1f63ae;
+  --navy-600: #0f4f94;
+  --navy-700: #093e78;
+  --navy-800: #072f5c;
+  --navy-900: #052243;
+  --navy-950: #0b0b0c;
 
-  /* ── Slate (neutral) — pearl to ink, a cool blue-grey ── */
-  --slate-50: #f8f8f6;
-  --slate-100: #f0f1f4;
-  --slate-200: #e3e6ed;
-  --slate-300: #cdd2dd;
-  --slate-400: #a3abbe;
-  --slate-500: #7a849c;
-  --slate-600: #5d6a88;
-  --slate-700: #434e68;
-  --slate-800: #2b3449;
-  --slate-900: #161d2e;
-  --slate-950: #0a0f1e;
+  /* ── Slate (neutral) — mist to midnight, a cool grey ── */
+  --slate-50: #f4f6f9;
+  --slate-100: #eceff3;
+  --slate-200: #dfe3e9;
+  --slate-300: #c8ced7;
+  --slate-400: #9ea6b2;
+  --slate-500: #78818e;
+  --slate-600: #5a6370;
+  --slate-700: #414955;
+  --slate-800: #2a3039;
+  --slate-900: #17191e;
+  --slate-950: #0b0b0c;
 
-  /* ── Champagne (accent) ── */
-  --champagne-50: #fbf6ea;
-  --champagne-100: #f5ead0;
-  --champagne-200: #eddcb3;
-  --champagne-300: #e2c994;
-  --champagne-400: #d2ae6b;
-  --champagne-500: #b8924a;
-  --champagne-600: #8a6a2b;
-  --champagne-700: #6b5121;
-  --champagne-800: #4d3a18;
-  --champagne-900: #33260f;
+  /* ── Lime (accent, "champagne") — Montara lime at 300 ── */
+  --champagne-50: #f7fde4;
+  --champagne-100: #eefbc4;
+  --champagne-200: #e2f88f;
+  --champagne-300: #c5f330;
+  --champagne-400: #b1e01a;
+  --champagne-500: #92bc10;
+  --champagne-600: #6d8d0b;
+  --champagne-700: #536b0b;
+  --champagne-800: #3d4f0b;
+  --champagne-900: #283407;
 
   /* ── Legacy aliases ── */
   --pine-50: var(--navy-50);
@@ -124,7 +126,7 @@
   --text-inverse: var(--slate-50);
   --text-on-tint: var(--navy-700);
   --text-brand: var(--navy-700);
-  --text-accent: var(--champagne-600);
+  --text-accent: var(--champagne-700);
   --text-link: var(--navy-600);
 
   /* ── Borders & focus ── */
@@ -224,7 +226,7 @@
   --radius-chip: var(--radius-pill);
 
   /* ── Elevation (warm, low-opacity, layered) ── */
-  --shadow-color: 226 50% 8%;
+  --shadow-color: 214 70% 10%;
   --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.05);
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.04), 0 2px 6px hsl(var(--shadow-color) / 0.06);
   --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.04), 0 8px 20px hsl(var(--shadow-color) / 0.08);
@@ -248,7 +250,7 @@
 }
 
 [data-theme="dark"] {
-  /* Ink dark: champagne carries the actions, sky blue the accent. */
+  /* Montara dark: lime carries the actions, blue the accent and glass. */
   --brand-primary: var(--champagne-300);
   --brand-primary-hover: var(--champagne-200);
   --brand-primary-active: var(--champagne-100);
@@ -259,15 +261,15 @@
   --brand-on-accent: var(--navy-950);
 
   --surface-page: var(--navy-950);
-  --surface-raised: #141c33;
-  --surface-card: #121a30;
-  --surface-sunken: #0d1325;
+  --surface-raised: #15181e;
+  --surface-card: #121419;
+  --surface-sunken: #0e0f12;
   --surface-inverse: var(--slate-50);
-  --surface-tint: color-mix(in oklab, var(--navy-500) 24%, #0a0f1e);
+  --surface-tint: color-mix(in oklab, var(--navy-500) 24%, #0b0b0c);
   --surface-scrim: color-mix(in oklab, #000000 60%, transparent);
   --surface-glass: color-mix(in oklab, var(--navy-700) 60%, transparent);
 
-  --text-strong: #f3f0e8;
+  --text-strong: #f5f7fa;
   --text-body: var(--slate-200);
   --text-muted: var(--slate-400);
   --text-subtle: var(--slate-500);
@@ -284,13 +286,13 @@
   --ring-focus: color-mix(in oklab, var(--champagne-300) 55%, transparent);
 
   --success-fg: #6fb98c;
-  --success-bg: color-mix(in oklab, var(--green-500) 18%, #0a0f1e);
+  --success-bg: color-mix(in oklab, var(--green-500) 18%, #0b0b0c);
   --warning-fg: #e0b84e;
-  --warning-bg: color-mix(in oklab, var(--amber-500) 18%, #0a0f1e);
+  --warning-bg: color-mix(in oklab, var(--amber-500) 18%, #0b0b0c);
   --danger-fg: #e08074;
-  --danger-bg: color-mix(in oklab, var(--red-500) 18%, #0a0f1e);
+  --danger-bg: color-mix(in oklab, var(--red-500) 18%, #0b0b0c);
   --info-fg: #7faac4;
-  --info-bg: color-mix(in oklab, var(--blue-500) 18%, #0a0f1e);
+  --info-bg: color-mix(in oklab, var(--blue-500) 18%, #0b0b0c);
 
   --shadow-color: 0 0% 0%;
   --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);

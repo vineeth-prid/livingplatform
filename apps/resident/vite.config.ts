@@ -18,8 +18,8 @@ export default defineConfig({
         name: 'Living — Resident',
         short_name: 'Living',
         description: 'Life Happens Here. Your community, in one calm app.',
-        theme_color: '#0a0f1e',
-        background_color: '#0a0f1e',
+        theme_color: '#0b0b0c',
+        background_color: '#0b0b0c',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
@@ -30,10 +30,10 @@ export default defineConfig({
           // Chrome requires a raster icon ≥192px to consider the app
           // installable; the SVG alone is not enough. Keep both — the SVG is
           // the crisp favicon, the PNGs satisfy install criteria + splash.
-          { src: 'pwa-192x192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'pwa-512x512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'pwa-maskable-512x512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon.svg?v=3', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'pwa-192x192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512x512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-maskable-512x512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon.svg?v=4', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         ],
         shortcuts: [
           { name: 'Pay maintenance', url: '/maintenance', description: 'View and pay your dues' },

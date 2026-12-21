@@ -78,14 +78,14 @@ export class BrandingService {
       display: 'standalone',
       // Both phone apps open in ink dark (Ink & Champagne); the brand colour
       // still drives the icon and in-app accents.
-      background_color: '#0a0f1e',
-      theme_color: '#0a0f1e',
+      background_color: '#0b0b0c',
+      theme_color: '#0b0b0c',
       icons: b.logoKey
         ? [icon('192', 'any'), icon('512', 'any'), icon('maskable-512', 'maskable')]
         : [
-            { src: '/pwa-192x192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: '/pwa-512x512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
-            { src: '/pwa-maskable-512x512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/pwa-192x192.png?v=4', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/pwa-512x512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/pwa-maskable-512x512.png?v=4', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
     };
   }

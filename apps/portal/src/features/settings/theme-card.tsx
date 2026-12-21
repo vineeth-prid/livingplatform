@@ -23,8 +23,8 @@ const ADVANCED: { key: ColourKey; label: string }[] = [
 ];
 // Living's own values — what an empty field means, so swatches never look blank.
 const LIVING: Record<ColourKey, string> = {
-  primary: '#1b2747', secondary: '#dce3f2', accent: '#e2c994',
-  background: '#f8f8f6', surface: '#ffffff', textPrimary: '#0a0f1e', textSecondary: '#5d6a88',
+  primary: '#093e78', secondary: '#d3e2f4', accent: '#c5f330',
+  background: '#f4f6f9', surface: '#ffffff', textPrimary: '#0b0b0c', textSecondary: '#5a6370',
 };
 const PRESETS: { name: string; colours: Partial<Record<'primary' | 'secondary' | 'accent', string>> }[] = [
   { name: 'Living', colours: {} },

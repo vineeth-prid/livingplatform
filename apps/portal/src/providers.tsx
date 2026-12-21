@@ -22,7 +22,7 @@ const queryClient = createQueryClient();
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultMode="light">
+      <ThemeProvider defaultMode="system">
         <LivingProvider client={living}>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
